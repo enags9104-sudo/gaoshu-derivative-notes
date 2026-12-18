@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="《高等数学A》期末课程小论文：以中值定理、凹凸性与泰勒公式分析几道高考导数题的构造与边界条件，含四个离线 Canvas 插图与对照实测。">
+<title>从《高等数学A》视角分析几道高考导数题的构造与边界条件</title>
+<style>
+/* ===== 基础变量与版式 ===== */
+:root{
+  --paper:#f4f0e7;
+  --paper-deep:#ebe5d9;
+  --card:#fffdf8;
+  --ink:#1b2025;
+  --muted:#586067;
+  --faint:#8a8f92;
+  --navy:#173b5e;
+  --navy-soft:#2c5b7e;
+  --brick:#a13e2f;
+  --brick-soft:#c76a59;
+  --gold:#9b742f;
+  --green:#2f6a5b;
+  --line:#d8d0c1;
+  --line-dark:#bdb3a1;
+  --sans:"PingFang SC","Noto Sans SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:"PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Serif SC",Georgia,serif;
+  --math:"Times New Roman","Cambria","Georgia","STIX Two Text",serif;
+  --mono:Consolas,"SFMono-Regular","Cascadia Mono","Microsoft YaHei",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;font-weight:400;line-height:1.82;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--navy);color:#fff}
+a{color:var(--navy);text-decoration-thickness:.06em;text-underline-offset:.16em}
+a:hover{color:var(--brick)}
+button,input{font:inherit}
+button{color:inherit}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:1000;background:var(--navy);color:#fff;padding:8px 14px;border-radius:3px;text-decoration:none;font-family:var(--sans);font-size:14px;transition:top .15s}
+.skip-link:focus{top:10px;color:#fff}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ===== 顶部导航 ===== */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(244,240,231,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(189,179,161,.6)}
+.topbar-inner{max-width:1080px;margin:0 auto;height:58px;padding:0 24px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--sans);font-weight:650;font-size:.88rem;letter-spacing:.02em;white-space:nowrap}
+.brand:hover{color:var(--ink)}
+.brand-mark{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--navy);color:#fff;font-family:Georgia,serif;font-size:1rem;font-weight:700;line-height:1}
+.topbar nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+.topbar nav a{font-family:var(--sans);font-size:.78rem;color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:3px;white-space:nowrap;transition:background .15s,color .15s}
+.topbar nav a:hover,.topbar nav a.active{background:rgba(23,59,94,.09);color:var(--navy)}
+.print-btn{font-family:var(--sans);font-size:.78rem;padding:7px 12px;border:1px solid var(--navy);background:transparent;color:var(--navy);border-radius:3px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.print-btn:hover{background:var(--navy);color:#fff}
+.print-btn:focus-visible,.copy-btn:focus-visible,.seg button:focus-visible,.zoom-btn:focus-visible,.to-top:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.read-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent;overflow:hidden}
+.read-progress span{display:block;height:100%;width:0;background:var(--brick);transition:width .08s linear}
+
+/* ===== 论文主体 ===== */
+.paper{max-width:860px;margin:0 auto;padding:64px 32px 110px}
+.paper-head{padding:0 0 16px}
+.kicker{font-family:var(--sans);font-size:.74rem;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--brick);margin:0 0 18px}
+h1{font-size:2.45rem;line-height:1.34;letter-spacing:-.015em;font-weight:700;margin:0 0 18px;color:#171c20;text-wrap:balance}
+.subtitle{font-family:var(--sans);font-size:.92rem;line-height:1.62;color:var(--muted);margin:0 0 24px;max-width:690px}
+.byline{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--sans);font-size:.84rem;color:var(--muted);padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.byline span{white-space:nowrap}
+.byline .author-slot{color:var(--ink);font-weight:600}
+.link-line{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.abstract{margin-top:28px;padding:23px 0 21px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.abstract h2{font-family:var(--sans);font-size:.78rem;letter-spacing:.16em;color:var(--navy);margin:0 0 9px;font-weight:700}
+.abstract p{font-size:.96rem;line-height:1.82;margin:0;color:#282e33;text-align:left}
+.abstract .keywords{font-family:var(--sans);font-size:.78rem;line-height:1.7;margin-top:13px;color:var(--muted);text-align:left}
+.keywords b{color:var(--ink);font-weight:650}
+.reading-note{font-family:var(--sans);font-size:.77rem;line-height:1.65;color:var(--muted);margin:16px 0 0;padding-left:13px;border-left:2px solid var(--gold)}
+
+.chapter{margin-top:68px;scroll-margin-top:80px}
+.chapter-head{padding-top:22px;border-top:2px solid var(--ink);margin-bottom:23px}
+.chapter-kicker{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.18em;color:var(--brick);margin:0 0 7px}
+h2{font-size:1.78rem;line-height:1.4;font-weight:700;margin:0;color:#171c20;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1.3rem;line-height:1.48;font-weight:700;margin:36px 0 12px;color:#171c20;scroll-margin-top:78px}
+h4{font-size:1.04rem;line-height:1.55;font-weight:700;margin:24px 0 8px;color:var(--ink)}
+p{margin:0 0 1.08em;text-align:left;overflow-wrap:break-word}
+.lead{font-size:1.02rem;line-height:1.86;color:#242a2e}
+strong{font-weight:700;color:#14181c}
+em{font-style:italic}
+.muted{color:var(--muted)}
+.small{font-size:.88rem;line-height:1.75}
+.nobreak{break-inside:avoid}
+.nowrap{white-space:nowrap}
+.hr-soft{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+/* ===== 数学排版（纯 HTML/CSS） ===== */
+.math{font-family:var(--math);font-size:1.09em;line-height:1.4;letter-spacing:.015em;color:#14181c;font-feature-settings:"lnum" 1,"kern" 1}
+.math i,.math var{font-family:var(--math);font-style:italic}
+.math sup,.math sub{font-family:var(--math);font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
+.math sup{top:-.42em}
+.math sub{bottom:-.22em}
+.math .up{font-style:normal}
+.math .op{font-style:normal;padding:0 .1em}
+.math .thin{display:inline-block;width:.18em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.14;font-size:.94em;transform:translateY(-.04em)}
+.frac>.num{display:block;padding:0 .2em .06em;border-bottom:.065em solid currentColor}
+.frac>.den{display:block;padding:.07em .2em 0}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:1.4em 0;line-height:1.7;break-inside:avoid}
+.eq-main{overflow-x:auto;overflow-y:hidden;text-align:center;padding:6px 2px 8px;scrollbar-width:thin}
+.eq-main>.math{white-space:nowrap;font-size:1.14em}
+.eq-tag{font-family:var(--sans);font-size:.78rem;color:var(--muted);white-space:nowrap;padding-right:2px}
+.derive{margin:1.35em 0;padding:13px 16px 13px 18px;background:rgba(255,253,248,.68);border-left:2px solid var(--line-dark);break-inside:avoid}
+.derive-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:4px 0;line-height:1.75}
+.derive-line>.math{overflow-x:auto;overflow-y:hidden;white-space:nowrap;text-align:center;padding:4px 2px 7px;scrollbar-width:thin;font-size:1.09em}
+.derive-line .eq-tag{font-size:.74rem}
+.derive .derive-note{font-family:var(--sans);font-size:.77rem;color:var(--muted);line-height:1.6;margin:5px 0 0;text-align:left}
+
+/* ===== 提示框、步骤、题目 ===== */
+.keybox,.warnbox,.problem{margin:1.45em 0;padding:16px 20px 15px;break-inside:avoid;font-size:.96rem;line-height:1.82}
+.keybox{background:#edf2f4;border-left:3px solid var(--navy)}
+.warnbox{background:#fbefec;border:1px solid #d8a79e;border-left:4px solid var(--brick)}
+.problem{background:#f9f5ec;border:1px solid var(--line);border-top:2px solid var(--navy);border-left:1px solid var(--line);padding:17px 21px 15px}
+.keybox p:last-child,.warnbox p:last-child,.problem p:last-child{margin-bottom:0}
+.keybox .box-title,.warnbox .box-title,.problem .box-title{font-family:var(--sans);font-size:.75rem;font-weight:700;letter-spacing:.08em;margin:0 0 7px;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.warnbox .box-title{color:var(--brick)}
+.problem .box-title{color:var(--ink)}
+.badge{display:inline-block;font-family:var(--sans);font-size:.68rem;font-weight:700;line-height:1.4;padding:2px 7px;border-radius:2px;letter-spacing:.05em;vertical-align:.08em}
+.badge-navy{background:var(--navy);color:#fff}
+.badge-brick{background:var(--brick);color:#fff}
+.badge-gold{background:#eadfc8;color:#6f511b}
+.step{display:flex;align-items:baseline;gap:10px;margin:29px 0 11px;padding-top:13px;border-top:1px solid var(--line);font-family:var(--sans);font-size:1.02rem;font-weight:700;letter-spacing:.01em;color:#1e2a35;break-after:avoid}
+.step .step-no{color:var(--brick);font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-weight:400;line-height:1}
+.step .step-tag{font-size:.7rem;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-left:3px}
+ul.tight,ol.tight{margin:.4em 0 1.15em;padding-left:1.45em}
+ul.tight li,ol.tight li{margin:.35em 0;padding-left:.12em}
+ul.plain{list-style:none;padding-left:0}
+.claim-list{counter-reset:claim;margin:1.2em 0;padding:0;list-style:none}
+.claim-list li{position:relative;margin:.7em 0;padding:0 0 0 38px;line-height:1.8}
+.claim-list li::before{counter-increment:claim;content:counter(claim);position:absolute;left:0;top:.22em;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-family:var(--sans);font-size:.72rem;font-weight:700;line-height:1}
+
+/* ===== 四步协议 ===== */
+.protocol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:25px 0 28px;break-inside:avoid}
+.protocol-step{position:relative;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);padding:15px 14px 14px;border-radius:2px}
+.protocol-step:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:2;width:15px;height:22px;display:grid;place-items:center;background:var(--paper);color:var(--brick);font-family:var(--sans);font-size:.86rem;line-height:1}
+.protocol-num{font-family:Georgia,serif;font-size:.8rem;color:var(--brick);letter-spacing:.08em;margin-bottom:4px}
+.protocol-step h4{font-size:.95rem;margin:0 0 7px;line-height:1.45;color:var(--navy)}
+.protocol-step p{font-family:var(--sans);font-size:.77rem;line-height:1.68;color:#4b5358;margin:0;text-align:left}
+.protocol-step .proto-math{display:block;margin-top:7px;font-family:var(--math);font-size:.8rem;color:var(--ink)}
+
+/* ===== SVG 定理图 ===== */
+.theorem-map{margin:22px 0 20px;padding:14px 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:3px;break-inside:avoid}
+.theorem-map svg{display:block;width:100%;height:auto}
+.svg-kicker{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.12em;fill:var(--brick)}
+.svg-title{font-family:var(--sans);font-size:15px;font-weight:700;fill:var(--navy)}
+.svg-sub{font-family:var(--sans);font-size:11.5px;fill:var(--muted)}
+.svg-label{font-family:var(--sans);font-size:10.5px;font-weight:700;fill:var(--ink)}
+.svg-math{font-family:var(--math);font-size:12px;fill:var(--ink)}
+.svg-arrow{stroke:var(--navy);stroke-width:1.6;fill:none;marker-end:url(#arrowNavy)}
+.svg-arrow-brick{stroke:var(--brick);stroke-width:1.5;fill:none;marker-end:url(#arrowBrick);stroke-dasharray:4 4}
+.map-caption{font-family:var(--sans);font-size:.76rem;line-height:1.65;color:var(--muted);margin:6px 6px 2px;text-align:left}
+
+/* ===== 表格（学术三线表风格） ===== */
+.table-wrap{margin:20px 0 24px;overflow-x:auto;scrollbar-width:thin}
+.table-caption{font-family:var(--sans);font-size:.82rem;line-height:1.65;color:var(--muted);margin:0 0 10px;text-align:left}
+.table-caption b{color:var(--ink);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:.83rem;line-height:1.68;background:transparent;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+th{background:rgba(23,59,94,.045);color:var(--navy);font-family:var(--sans);font-weight:700;text-align:left;padding:11px 12px;vertical-align:bottom;border:0;border-bottom:1.2px solid var(--ink);font-size:.8rem;letter-spacing:.02em}
+td{padding:13px 12px;border:0;border-bottom:1px solid rgba(189,179,161,.55);vertical-align:top;text-align:left;overflow-wrap:break-word}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:rgba(23,59,94,.028)}
+td.row-head{font-family:var(--sans);font-weight:700;color:var(--navy);font-size:.8rem;background:transparent!important;white-space:nowrap}
+.fp-table{min-width:780px;table-layout:fixed}
+.fp-table th:nth-child(1),.fp-table td:nth-child(1){width:17%}
+.fp-table th:nth-child(2),.fp-table td:nth-child(2){width:20%}
+.fp-table th:nth-child(3),.fp-table td:nth-child(3){width:18%}
+.fp-table th:nth-child(4),.fp-table td:nth-child(4){width:21%}
+.fp-table th:nth-child(5),.fp-table td:nth-child(5){width:24%}
+.fp-table td{font-size:.82rem;line-height:1.7;padding:14px 12px}
+.fp-table td:first-child strong{white-space:nowrap;color:var(--navy)}
+.fp-table td:first-child .muted{display:inline-block;margin-top:4px;font-size:.72rem;line-height:1.45;color:var(--muted)}
+.fp-table .math{font-size:1.04em}
+.table-4-1{min-width:640px;table-layout:fixed}
+.table-4-1 th:nth-child(1),.table-4-1 td:nth-child(1){width:15%}
+.table-4-1 th:nth-child(2),.table-4-1 td:nth-child(2){width:42.5%}
+.table-4-1 th:nth-child(3),.table-4-1 td:nth-child(3){width:42.5%}
+.table-4-2{min-width:760px;table-layout:fixed}
+.table-4-2 th:nth-child(1),.table-4-2 td:nth-child(1){width:14%}
+.table-4-2 th:nth-child(2),.table-4-2 td:nth-child(2){width:23%}
+.table-4-2 th:nth-child(3),.table-4-2 td:nth-child(3){width:24%}
+.table-4-2 th:nth-child(4),.table-4-2 td:nth-child(4){width:27%}
+.table-4-2 th:nth-child(5),.table-4-2 td:nth-child(5){width:12%}
+.table-4-2 td{font-size:.79rem;line-height:1.66}
+.blank-cell{font-family:var(--sans);font-size:.73rem;color:#8c857a;background:rgba(216,208,193,.15)!important}
+.audit-point{font-family:var(--sans);font-size:.75rem;line-height:1.66;color:#384045}
+.audit-point b{color:var(--brick);font-weight:700}
+.table-note{font-family:var(--sans);font-size:.75rem;color:var(--muted);line-height:1.68;margin:-12px 0 24px;text-align:left}
+
+/* ===== 交互插图 ===== */
+.interactive{margin:26px 0 29px;background:var(--card);border:1px solid var(--line-dark);border-top:3px solid var(--navy);border-radius:2px;box-shadow:0 13px 34px rgba(33,42,48,.075);break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+.fig-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:15px 18px 7px}
+.fig-index{display:block;font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.16em;color:var(--brick);margin-bottom:3px}
+.fig-title{display:block;font-family:var(--sans);font-size:.95rem;font-weight:650;line-height:1.55;color:#1e262d}
+.fig-badge{font-family:var(--sans);font-size:.65rem;font-weight:650;letter-spacing:.08em;color:var(--navy);border:1px solid rgba(23,59,94,.35);border-radius:999px;padding:3px 9px;white-space:nowrap;margin-top:2px}
+.fig-stage{padding:2px 10px 0}
+.fig-stage canvas{display:block;width:100%;height:392px;background:#fffdf8;border-radius:2px}
+#fig3Canvas{height:410px}
+.fig-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 17px;background:#f8f4eb;border-top:1px solid var(--line);font-family:var(--sans);font-size:.79rem;color:#364047}
+.control{display:flex;align-items:center;gap:9px;flex:1 1 235px;min-width:0}
+.control-label{white-space:nowrap;font-weight:650;color:var(--ink)}
+.control input[type=range]{flex:1 1 110px;min-width:80px;width:100%;height:20px;margin:0;accent-color:var(--navy);cursor:pointer}
+.control output{display:inline-block;min-width:4.4em;text-align:right;font-family:var(--mono);font-size:.78rem;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.control-pair{display:flex;flex-wrap:wrap;gap:8px 18px;flex:1 1 100%}
+.control-pair .control{flex:1 1 220px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;white-space:nowrap;font-weight:600;color:#364047}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.switch-track{position:relative;display:inline-block;width:34px;height:19px;border-radius:999px;background:#c9c2b5;transition:background .16s;flex:0 0 auto}
+.switch-track::after{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .16s}
+.switch input:checked+.switch-track{background:var(--navy)}
+.switch input:checked+.switch-track::after{transform:translateX(15px)}
+.switch input:focus-visible+.switch-track{outline:2px solid var(--brick);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;background:#e9e2d5;border-radius:999px;gap:2px;flex:0 0 auto}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 11px;font-family:var(--sans);font-size:.75rem;font-weight:600;color:#5e6569;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:hover:not([aria-pressed="true"]){color:var(--navy);background:rgba(23,59,94,.08)}
+.zoom-btn{border:1px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:6px 12px;font-family:var(--sans);font-size:.75rem;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.zoom-btn:hover,.zoom-btn[aria-pressed="true"]{background:var(--navy);color:#fff}
+.fig-status{padding:9px 17px 10px;border-top:1px dashed var(--line);font-family:var(--sans);font-size:.77rem;line-height:1.65;color:#343d43;background:#fffdf8;min-height:45px}
+.fig-status strong{color:var(--navy);font-weight:700}
+.fig-status .bad{color:var(--brick);font-weight:700}
+.fig-status .good{color:var(--green);font-weight:700}
+figcaption{padding:0 18px 16px;font-size:.83rem;line-height:1.72;color:#5d6469;text-align:left}
+figcaption b{color:var(--ink);font-weight:650}
+.fig-hint{display:block;font-family:var(--sans);font-size:.72rem;line-height:1.6;color:var(--faint);margin-top:5px}
+
+/* ===== System Prompt ===== */
+.prompt-card{margin:20px 0 26px;border:1px solid var(--line-dark);background:#f9f6ef;border-radius:3px;overflow:hidden;break-inside:avoid}
+.prompt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#eae4d8;border-bottom:1px solid var(--line)}
+.prompt-toolbar span{font-family:var(--sans);font-size:.75rem;font-weight:650;color:#495156;letter-spacing:.03em}
+.copy-btn{font-family:var(--sans);font-size:.74rem;font-weight:650;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:3px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.copy-btn:hover{background:transparent;color:var(--navy)}
+.copy-btn.copied{background:var(--green);border-color:var(--green);color:#fff}
+.prompt-code{display:block;margin:0;padding:17px 18px 19px;max-height:390px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:.78rem;line-height:1.76;color:#283136;tab-size:2;scrollbar-width:thin}
+.copy-status{font-family:var(--sans);font-size:.73rem;color:var(--green);padding:0 14px 10px;min-height:0}
+.copy-status:empty{display:none}
+.rubric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 22px;break-inside:avoid}
+.rubric-item{border:1px solid var(--line);background:rgba(255,253,248,.55);padding:11px 12px}
+.rubric-item b{display:block;font-family:var(--sans);font-size:.75rem;color:var(--navy);margin-bottom:3px}
+.rubric-item span{display:block;font-family:var(--sans);font-size:.72rem;line-height:1.55;color:#5c6469}
+
+/* ===== 参考文献与页脚 ===== */
+.refs{margin:14px 0 0;padding-left:1.75em;font-size:.89rem;line-height:1.78}
+.refs li{margin:0 0 .55em;padding-left:.15em;break-inside:avoid}
+.refs li::marker{font-family:var(--sans);font-size:.8em;color:var(--brick)}
+.refs .ref-note{color:var(--muted)}
+.paper-footer{margin-top:58px;padding-top:20px;border-top:1px solid var(--line);font-family:var(--sans);font-size:.76rem;line-height:1.7;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.paper-footer a{color:var(--muted)}
+.to-top{position:fixed;right:22px;bottom:22px;z-index:90;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-dark);background:rgba(255,253,248,.94);color:var(--navy);font-family:var(--sans);font-size:1rem;cursor:pointer;box-shadow:0 4px 14px rgba(30,40,45,.12);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{background:var(--navy);color:#fff}
+.closing-line{font-size:1.04rem;line-height:1.92;color:#263036}
+
+/* ===== 响应式 ===== */
+@media (max-width:960px){
+  .topbar nav{display:none}
+  .print-btn{margin-left:auto}
+}
+@media (max-width:720px){
+  body{font-size:17px}
+  .paper{padding:44px 20px 86px}
+  h1{font-size:2.08rem;line-height:1.38}
+  .subtitle{font-size:.86rem}
+  h2{font-size:1.6rem}
+  h3{font-size:1.22rem}
+  .chapter{margin-top:52px}
+  .protocol{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .protocol-step::after{display:none!important}
+  .rubric{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig-stage canvas{height:350px}
+  #fig3Canvas{height:382px}
+  .fig-head{padding:13px 14px 6px}
+  .fig-controls{padding:11px 13px}
+  .fig-status{padding:8px 13px 9px}
+  figcaption{padding:0 14px 14px}
+}
+@media (max-width:520px){
+  body{font-size:16.5px;line-height:1.82}
+  .topbar-inner{padding:0 14px;gap:10px;height:54px}
+  .brand{font-size:.8rem}
+  .brand .brand-long{display:none}
+  .print-btn{font-size:.72rem;padding:6px 9px}
+  .paper{padding:36px 16px 78px}
+  h1{font-size:1.84rem}
+  .kicker{font-size:.66rem;letter-spacing:.1em}
+  .byline{gap:5px 14px;font-size:.78rem}
+  .abstract p{font-size:.91rem}
+  .chapter-head{padding-top:17px}
+  h2{font-size:1.43rem}
+  h3{font-size:1.13rem}
+  .protocol{grid-template-columns:1fr}
+  .protocol-step{display:grid;grid-template-columns:36px 1fr;column-gap:5px}
+  .protocol-num{grid-row:1/3;margin:2px 0 0;font-size:.86rem}
+  .protocol-step h4{margin-bottom:4px}
+  .protocol-step p{grid-column:2}
+  .rubric{grid-template-columns:1fr}
+  .fig-stage{padding:0 4px}
+  .fig-stage canvas{height:338px}
+  #fig3Canvas{height:370px}
+  .fig-head{padding:12px 12px 5px}
+  .fig-title{font-size:.86rem}
+  .fig-controls{gap:9px 12px;padding:10px 12px}
+  .control{flex-basis:100%}
+  .control-pair{display:block}
+  .control-pair .control{margin:7px 0}
+  .seg{width:100%;justify-content:center}
+  .seg button{flex:1;padding:6px 6px;font-size:.72rem}
+  .switch{white-space:normal;line-height:1.45}
+  .fig-status{font-size:.73rem}
+  figcaption{font-size:.79rem;padding:0 12px 13px}
+  .keybox,.warnbox,.problem{padding:13px 14px 12px;font-size:.93rem}
+  .derive{padding:9px 10px}
+  .derive-line{gap:7px}
+  .eq{gap:8px}
+  .prompt-code{font-size:.74rem;padding:14px}
+  .prompt-toolbar{padding:9px 10px}
+  .paper-footer{display:block}
+  .to-top{right:13px;bottom:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* ===== 一稿双态：打印 / 导出 PDF ===== */
+@media print{
+  @page{size:A4;margin:16mm 15mm 17mm}
+  html,body{background:#fff!important}
+  body{font-size:10.2pt;line-height:1.66;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topbar,.skip-link,.to-top,.screen-only,.fig-controls,.copy-btn,.reading-note{display:none!important}
+  .paper{max-width:none;width:auto;margin:0;padding:0}
+  .paper-head{padding:0 0 6pt}
+  .kicker{font-size:8pt;margin-bottom:7pt}
+  h1{font-size:21pt;line-height:1.32;margin-bottom:7pt}
+  .subtitle{font-size:8.7pt;margin-bottom:10pt}
+  .byline{font-size:8.7pt;padding:6pt 0;gap:4pt 16pt}
+  .link-line{font-size:8.2pt;margin-top:5pt}
+  .abstract{margin-top:12pt;padding:9pt 0}
+  .abstract h2{font-size:8pt;margin-bottom:4pt}
+  .abstract p{font-size:9.4pt;line-height:1.62}
+  .abstract .keywords{font-size:8pt;margin-top:5pt}
+  .chapter{margin-top:22pt}
+  .chapter-head{padding-top:9pt;margin-bottom:10pt;break-after:avoid}
+  .chapter-kicker{font-size:7.5pt;margin-bottom:3pt}
+  h2{font-size:16pt}
+  h3{font-size:12.4pt;margin:15pt 0 6pt;break-after:avoid}
+  h4{font-size:10.7pt;margin:11pt 0 4pt;break-after:avoid}
+  p{margin-bottom:.58em;orphans:3;widows:3}
+  .paper a{color:inherit;text-decoration:none}
+  .paper .link-line a{color:var(--navy)!important;text-decoration:underline!important;text-underline-offset:2pt}
+  .lead{font-size:10.5pt;line-height:1.7}
+  .derive,.keybox,.warnbox,.problem,.protocol-step,.rubric-item{background:#fff!important}
+  .derive{margin:8pt 0;padding:5pt 9pt;border-left:1px solid #999}
+  .derive-line{padding:0;line-height:1.55}
+  .derive-line>.math{padding:1pt 0 4pt;font-size:9.9pt}
+  .derive .derive-note{font-size:7.7pt;margin-top:2pt}
+  .keybox,.warnbox,.problem{margin:9pt 0;padding:7pt 10pt;font-size:9.4pt;line-height:1.62}
+  .keybox{border-left:2.5pt solid var(--navy)}
+  .warnbox{border:.6pt solid #b58379;border-left:2.5pt solid var(--brick)}
+  .problem{border:.6pt solid #bbb3a5;border-top:2pt solid var(--navy)}
+  .box-title,.problem .box-title{font-size:7.8pt;margin-bottom:3pt}
+  .step{font-size:10pt;margin:13pt 0 5pt;padding-top:6pt}
+  .step .step-no{font-size:11pt}
+  .eq{margin:7pt 0;gap:9pt}
+  .eq-main{padding:2pt 0 4pt}
+  .eq-main>.math{font-size:10pt}
+  .eq-tag,.derive-line .eq-tag{font-size:7.5pt}
+  .protocol{gap:4pt;margin:11pt 0 12pt}
+  .protocol-step{padding:7pt 6pt}
+  .protocol-step::after{display:none}
+  .protocol-num{font-size:7.5pt;margin-bottom:1pt}
+  .protocol-step h4{font-size:8.8pt;margin-bottom:3pt}
+  .protocol-step p{font-size:7.9pt;line-height:1.5}
+  .protocol-step .proto-math{font-size:7.7pt;margin-top:3pt}
+  .theorem-map{margin:9pt 0 10pt;padding:6pt 8pt 4pt;background:#fff}
+  .map-caption{font-size:7.8pt;margin-top:3pt}
+  .table-wrap{margin:8pt 0 11pt;overflow:visible}
+  .table-caption{font-size:8pt;margin-bottom:4pt}
+  table{background:#fff!important;border-top:1.4pt solid #111;border-bottom:1.4pt solid #111}
+  th,td{border:0!important}
+  th{background:#f5f5f3!important;color:#111!important;font-size:7.6pt;padding:5pt 5pt;border-bottom:.9pt solid #111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  td{padding:5pt 5pt;font-size:8pt;line-height:1.5;border-bottom:.45pt solid #ccc!important}
+  tbody tr:last-child td{border-bottom:0!important}
+  .fp-table{min-width:0!important;width:100%;table-layout:fixed}
+  .fp-table td{font-size:7.45pt;line-height:1.46}
+  .fp-table th{font-size:7.4pt}
+  .table-4-1,.table-4-2{min-width:0!important;width:100%;table-layout:fixed}
+  .table-4-1 td{font-size:8pt}
+  .table-4-2 td{font-size:7.45pt}
+  .table-4-2 .audit-point{font-size:7.35pt;line-height:1.5}
+  .blank-cell{background:#faf8f4!important;color:#777}
+  .table-note{font-size:7.5pt;margin-top:-6pt;margin-bottom:11pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  .interactive{margin:11pt 0 13pt;background:#fff!important;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .fig-head{padding:7pt 10pt 3pt}
+  .fig-index{font-size:7pt;margin-bottom:1pt}
+  .fig-title{font-size:9.2pt;line-height:1.4}
+  .fig-stage{padding:0 8pt}
+  .fig-stage canvas{height:300px;background:#fff!important}
+  #fig3Canvas{height:312px}
+  .fig-status{font-size:8pt;line-height:1.5;padding:5pt 10pt;min-height:0;background:#fff!important}
+  figcaption{font-size:8.2pt;line-height:1.52;padding:0 10pt 8pt}
+  .fig-hint{font-size:7.3pt;margin-top:2pt}
+  .prompt-card{margin:10pt 0 12pt;background:#fff!important;break-inside:auto}
+  .prompt-toolbar{padding:5pt 8pt;background:#f1eee7!important}
+  .prompt-toolbar span{font-size:7.8pt}
+  .prompt-code{max-height:none;overflow:visible;font-size:7.6pt;line-height:1.52;padding:8pt 10pt;background:#fff!important}
+  .copy-status{display:none}
+  .rubric{gap:5pt;margin:8pt 0 11pt}
+  .rubric-item{padding:6pt 7pt}
+  .rubric-item b{font-size:8pt}
+  .rubric-item span{font-size:7.6pt}
+  .refs{font-size:8.15pt;line-height:1.46}
+  .refs li{margin-bottom:1.6pt}
+  #ch6 .chapter-head{margin-bottom:6pt}
+  #ch6 .closing-line{font-size:10pt;line-height:1.62}
+  #ch6 p{margin-bottom:.46em}
+  #ch6 h3{margin-top:9pt;margin-bottom:3pt}
+  .paper-footer{display:none!important}
+  .closing-line{font-size:10.4pt}
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">跳到论文正文</a>
+
+<header class="topbar" id="top">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="回到页首">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span>高等数学A <span class="brand-long">· 课程小论文</span></span>
+    </a>
+    <nav aria-label="章节导航">
+      <a href="#ch1">1 引言</a>
+      <a href="#ch2">2 定理脉络</a>
+      <a href="#ch3">3 样本剖析</a>
+      <a href="#ch4">4 实测分析</a>
+      <a href="#ch5">5 设计与声明</a>
+      <a href="#ch6">6 结语</a>
+    </nav>
+    <button class="print-btn" id="printBtn" type="button" title="打开打印对话框，也可按 Ctrl+P">打印 / PDF</button>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main id="main">
+<article class="paper">
+
+<header class="paper-head" id="paperTop">
+  <p class="kicker">《高等数学A》期末课程小论文</p>
+  <h1>从<span class="nowrap">《高等数学A》</span>视角分析几道高考导数题的构造与边界条件</h1>
+  <p class="subtitle">——以中值定理、凹凸性与泰勒公式为线索（附交互图示与 DeepSeek 对照实测）</p>
+  <div class="byline" aria-label="作者信息">
+    <span class="author-slot">enags9104-sudo（开源版）</span>
+    <span>2026 年 12 月</span>
+  </div>
+  <p class="link-line">在线交互版：<a href="https://enags9104-sudo.github.io/gaoshu-derivative-notes/" rel="noopener">https://enags9104-sudo.github.io/gaoshu-derivative-notes/</a>　｜　开源仓库：<a href="https://github.com/enags9104-sudo/gaoshu-derivative-notes" rel="noopener">github.com/enags9104-sudo/gaoshu-derivative-notes</a></p>
+
+  <section class="abstract" aria-label="摘要">
+    <h2>摘 要</h2>
+    <p>高中导数题中的“构造函数”常被视作难以复现的解题灵感。本文以《高等数学A》中的介值定理、拉格朗日与柯西中值定理、凹凸性及泰勒公式为理论主线，系统剖析 2022—2026 年四道典型高考导数试题，提出“形式指纹识别—高数定理透视—定理边界核验—高中合规降维”的四步转译协议，并借助四个离线可交互的 Canvas 图示直观检验临界参数与边界条件。文末同时报告了 DeepSeek 网页端四题对照实测结果与 AI 使用声明。</p>
+    <p class="keywords"><b>关键词：</b>中值定理；泰勒公式；高考导数；形式转译；AI4Math；交互式论文</p>
+  </section>
+  <p class="reading-note">阅读提示：图 1–4 为可交互插图，拖动滑块或切换模式后，图下方状态栏会同步给出当前参数下的数学判断。按 <kbd>Ctrl</kbd>+<kbd>P</kbd> 打印时，页面会自动隐藏导航与控件，保留当前 Canvas 帧。</p>
+</header>
+
+<!-- ================= 第一章 ================= -->
+<section class="chapter" id="ch1">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 01 · INTRODUCTION</p>
+    <h2>第一章　引言：揭示高中导数构造函数的解析结构</h2>
+  </div>
+
+  <p class="lead">在高中导数复习中，辅助函数的构造常被归纳为若干经验口诀：见 <span class="math"><i>x</i><i>e</i><sup><i>x</i></sup></span> 配 <span class="math"><i>e</i><sup><i>x</i></sup></span>，见 <span class="math">ln&nbsp;<i>x</i></span> 配 <span class="math">1/<i>x</i></span>，双变量先固定主元，恒成立先分离参数。此类经验总结有助于应试，却难以回答根本问题：这些看似精巧的辅助函数究竟源自何种数学结构？</p>
+
+  <p>在修习《高等数学A》上册的中值定理与泰勒公式后，上述构造背后的解析脉络便清晰起来：移位差除以区间长度对应割线斜率，二阶对称差刻画局部弯曲程度，对数函数减去二次多项式则显露出三阶泰勒余项。高中标准解答并非缺乏逻辑依据，而是将“构造动机”隐含在了“不妨设”的简洁表述之中。本文将由题目结构识别高数定理、核验适用条件，再转化为高中课标允许运算的全过程称为<strong>形式转译</strong>。</p>
+
+  <h3 id="s1-1">1.1　认知断层：从“记忆辅助函数”到“识别差分结构”</h3>
+  <p>高中数学课程对导数的要求侧重于求导运算、单调性、极值、最值与零点问题，并未系统引入微分中值定理与泰勒余项。出于命题规范与评分统一的要求，高考解答通常不鼓励直接引用“由拉格朗日中值定理”或“由泰勒展开”，这使得教辅资料倾向于将推导过程压缩为固定题型。单纯记忆原型往往割裂了结构之间的内在联系：学习者虽知遇到特定式子应构造 <span class="math"><i>h</i>(<i>x</i>)</span>，却未必理解该构造究竟是在比较割线斜率、刻画凹凸性，还是在抵消低阶项。</p>
+  <p>引入大学微积分视角后，同一批试题呈现出统一的解析结构。移位差 <span class="math"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>)</span> 是步长为 <span class="math"><i>m</i></span> 的函数增量；对称和 <span class="math"><i>f</i>(<i>k</i>+<i>x</i>) + <i>f</i>(<i>k</i>−<i>x</i>) − 2<i>f</i>(<i>k</i>)</span> 除以 <span class="math"><i>x</i><sup>2</sup></span> 后，当 <span class="math"><i>x</i>→0</span> 时趋于 <span class="math"><i>f</i>″(<i>k</i>)</span>；将 <span class="math">ln(1+<i>x</i>)</span> 在 0 处展开至二次再减去 <span class="math"><i>k</i><i>x</i><sup>3</sup></span>，参数 <span class="math"><i>k</i></span> 本质上是在与三阶系数 <span class="math">1/3</span> 比较。明晰这一层结构后，“构造函数”便不再依赖偶然灵感，而是将已识别的差分关系转化为可直接求导的表达式。</p>
+
+  <h3 id="s1-2">1.2　AI4Math 解题中的两类典型偏差</h3>
+  <p>本文将大语言模型求解高中导数题时的常见逻辑失误归纳为两类，并在第四章作为人工审稿的核心检查项。第一类是<strong>直接套用超纲定理而未作转译</strong>：模型常以“由泰勒展开显然可得”或“由拉格朗日中值定理知”一笔带过，即便方向正确，既不符合高考作答规范，也常常省略余项阶数、展开邻域与定理前提，将高等数学术语当作跳过严格推导的捷径。第二类是<strong>忽视定理的适用边界</strong>：例如混淆必要条件与充要条件、将局部极限性质外推至整个区间、将存在性结论误作可排序信息，或在不等式两端同除含参量时忽略其正负号。</p>
+  <p>这两类偏差具有共同的隐蔽性：最终答案往往正确，逻辑断口却隐藏在“故”“于是”“同理”等衔接词之间。例如，在 2022 年北京卷中连续两次使用拉格朗日中值定理后直接断言 <span class="math"><i>ξ</i><sub>1</sub> &gt; <i>ξ</i><sub>2</sub></span>；在 2024 年新课标Ⅰ卷中仅由 <span class="math">(<i>b</i>+2/3)<i>t</i><sup>3</sup>+<i>o</i>(<i>t</i><sup>3</sup>) &gt; 0</span> 便断定 <span class="math"><i>b</i> ≥ −2/3</span> 在整个区间充分；或在 2026 年全国Ⅱ卷处理 <span class="math"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>) &gt; <i>m</i></span> 时同除 <span class="math"><i>m</i></span> 却遗漏 <span class="math"><i>m</i> &lt; 0</span> 的反向情形。模型生成的文本往往在表层行文上颇为流畅，人工审稿恰恰需要重点排查这些隐蔽断口。</p>
+
+  <h3 id="s1-3">1.3　四步教学转译协议</h3>
+  <p>为弥合“高数视角理解”与“高中规范作答”之间的割裂，本文将解题与审稿流程拆解为以下四个步骤。该协议既作为解题核查顺序，也构成第四章评估模型输出的评分框架。</p>
+
+  <div class="protocol" role="list" aria-label="四步教学转译协议">
+    <div class="protocol-step" role="listitem">
+      <div class="protocol-num">STEP 01</div>
+      <h4>形式指纹识别</h4>
+      <p>去掉常数与系数，辨认最小结构：是三阶余项、等长增量、对称差，还是乘积导数？把题目压缩成一个可复用的形式模板。</p>
+      <span class="proto-math">f(x) = T₂(x) + c·x³ + ⋯</span>
+    </div>
+    <div class="protocol-step" role="listitem">
+      <div class="protocol-num">STEP 02</div>
+      <h4>高数定理透视</h4>
+      <p>将结构特征映射至对应定理：介值定理刻画存在性，拉格朗日与柯西中值定理刻画平均变化率，二阶导数刻画凹凸性，泰勒公式刻画局部逼近。</p>
+      <span class="proto-math">[f(x+m)−f(x)] / m = f′(ξ)</span>
+    </div>
+    <div class="protocol-step" role="listitem">
+      <div class="protocol-num">STEP 03</div>
+      <h4>定理边界核验</h4>
+      <p>逐条核对定义域、区间重叠、除数符号、端点等号与余项局部性；通过微调边界条件，检验结论在何处失效。</p>
+      <span class="proto-math">m &lt; 0 ⇒ 同除 m 后不等号反向</span>
+    </div>
+    <div class="protocol-step" role="listitem">
+      <div class="protocol-num">STEP 04</div>
+      <h4>高中合规降维</h4>
+      <p>将大学视角改写为求导、判号、单调性、最值与零点存在定理。保留推导严格性，删去高考解答不允许直接引用的超纲定理名。</p>
+      <span class="proto-math">h′(s) &gt; 0 ⇒ h(s) &gt; h(0) = 0</span>
+    </div>
+  </div>
+
+  <p>四步协议并非单向流程。若边界核验未能通过，则须回溯结构识别与定理选择；若高中转译受阻，往往意味着高数透视尚未触及核心差分结构。后文四道样本分别对应余项型、移位与对称型、等长增量型以及中心对称高阶接触型，它们共同表明：<strong>辅助函数的构造根源于差分与逼近结构，而定理的有效性严格受限于其适用边界。</strong></p>
+</section>
+
+<!-- ================= 第二章 ================= -->
+<section class="chapter" id="ch2">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 02 · THEOREM MAP &amp; FINGERPRINTS</p>
+    <h2>第二章　高数知识脉络与《形式指纹对照总表》</h2>
+  </div>
+
+  <p>《高等数学A》上册的核心定理并非孤立并列。按“存在—平均—弯曲—逼近”的次序排列，可呈现一条逐级升阶的逻辑链条：闭区间上的连续性首先保证零点与最值存在；一阶微分将有限增量与导数值联系起来；进一步考察一阶导数的单调性，即得凹凸性与拐点；将局部线性化推广至高阶，则形成带余项的泰勒公式。高考导数压轴题往往将上述两至三个环节交织呈现。</p>
+
+  <figure class="theorem-map" id="theoremMap" aria-labelledby="mapTitle">
+    <svg viewBox="0 0 760 336" role="img" aria-labelledby="mapTitle mapDesc">
+      <title id="mapTitle">《高等数学A》上册核心定理关联图</title>
+      <desc id="mapDesc">闭区间连续性经由介值定理指向一阶微分与拉格朗日、柯西中值定理，再指向二阶几何与凹凸性，最后指向高阶逼近与泰勒公式；洛必达法则是柯西中值定理的极限特例。</desc>
+      <defs>
+        <marker id="arrowNavy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#173b5e"/></marker>
+        <marker id="arrowBrick" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a13e2f"/></marker>
+      </defs>
+      <text x="18" y="17" class="svg-kicker">THEOREM MAP · 知识关联图</text>
+      <text x="18" y="40" class="svg-title">从“有没有”到“有多接近”：一条逐步升阶的定理链</text>
+
+      <!-- 01 -->
+      <rect x="15" y="55" width="160" height="119" rx="4" fill="#fffdf8" stroke="#c8bfae"/>
+      <rect x="15" y="55" width="160" height="4" rx="2" fill="#173b5e"/>
+      <text x="29" y="80" class="svg-kicker">01 · CONTINUITY</text>
+      <text x="29" y="102" class="svg-title">闭区间连续性</text>
+      <text x="29" y="122" class="svg-sub">介值定理 · 最值定理</text>
+      <text x="29" y="145" class="svg-math">f 连续 + 端点异号</text>
+      <text x="29" y="162" class="svg-math">⇒ 至少存在一个零点</text>
+
+      <!-- 02 -->
+      <rect x="205" y="55" width="160" height="119" rx="4" fill="#fffdf8" stroke="#c8bfae"/>
+      <rect x="205" y="55" width="160" height="4" rx="2" fill="#173b5e"/>
+      <text x="219" y="80" class="svg-kicker">02 · FIRST DERIVATIVE</text>
+      <text x="219" y="102" class="svg-title">一阶微分</text>
+      <text x="219" y="122" class="svg-sub">拉格朗日 · 柯西中值</text>
+      <text x="219" y="145" class="svg-math">f(b)−f(a)=f′(ξ)(b−a)</text>
+      <text x="219" y="162" class="svg-math">增量之比 = 某点导数之比</text>
+
+      <!-- 03 -->
+      <rect x="395" y="55" width="160" height="119" rx="4" fill="#fffdf8" stroke="#c8bfae"/>
+      <rect x="395" y="55" width="160" height="4" rx="2" fill="#173b5e"/>
+      <text x="409" y="80" class="svg-kicker">03 · SECOND DERIVATIVE</text>
+      <text x="409" y="102" class="svg-title">二阶几何</text>
+      <text x="409" y="122" class="svg-sub">凹凸性 · 拐点</text>
+      <text x="409" y="145" class="svg-math">f″ &gt; 0 ⇒ f′ 递增，下凸</text>
+      <text x="409" y="162" class="svg-math">拐点：凹凸性改变的点</text>
+
+      <!-- 04 -->
+      <rect x="585" y="55" width="160" height="119" rx="4" fill="#fffdf8" stroke="#c8bfae"/>
+      <rect x="585" y="55" width="160" height="4" rx="2" fill="#173b5e"/>
+      <text x="599" y="80" class="svg-kicker">04 · HIGHER ORDER</text>
+      <text x="599" y="102" class="svg-title">高阶逼近</text>
+      <text x="599" y="122" class="svg-sub">泰勒公式</text>
+      <text x="599" y="145" class="svg-math">f(x) = Pₙ(x) + Rₙ(x)</text>
+      <text x="599" y="162" class="svg-math">Peano 局部 · Lagrange 定量</text>
+
+      <!-- arrows top row -->
+      <path d="M177 114 H201" class="svg-arrow"/>
+      <path d="M367 114 H391" class="svg-arrow"/>
+      <path d="M557 114 H581" class="svg-arrow"/>
+      <text x="189" y="104" text-anchor="middle" class="svg-label">存在</text>
+      <text x="379" y="104" text-anchor="middle" class="svg-label">再看 f′</text>
+      <text x="569" y="104" text-anchor="middle" class="svg-label">重复线性化</text>
+
+      <!-- prerequisite panel -->
+      <rect x="15" y="218" width="378" height="100" rx="4" fill="#f3efe5" stroke="#d8d0c1"/>
+      <text x="29" y="239" class="svg-label" fill="#a13e2f">前提先于结论 · 调用前须核验边界</text>
+      <text x="29" y="260" class="svg-sub">① 闭区间连续，开区间可导；端点与邻域条件不可省略。</text>
+      <text x="29" y="279" class="svg-sub">② 柯西中值要求 g′≠0；拉格朗日对应 g(x)=x 的特例。</text>
+      <text x="29" y="298" class="svg-sub">③ 余项形式决定“局部”与“全局”范围，不可混用。</text>
+
+      <!-- L'Hopital branch -->
+      <path d="M285 174 V197 H545 V222" class="svg-arrow-brick" marker-end="url(#arrowBrick)"/>
+      <text x="409" y="191" text-anchor="middle" class="svg-label" fill="#a13e2f">取极限：0/0 或 ∞/∞ 型</text>
+      <rect x="425" y="226" width="320" height="90" rx="4" fill="#fbefec" stroke="#d8a79e"/>
+      <text x="441" y="249" class="svg-kicker">SPECIAL CASE · 特例</text>
+      <text x="441" y="270" class="svg-title" fill="#a13e2f">洛必达法则</text>
+      <text x="441" y="290" class="svg-sub">柯西中值定理的极限推论，并非独立的速解技巧。</text>
+      <text x="441" y="306" class="svg-sub">须先核对 0/0 或 ∞/∞ 型、可导性与导数比极限存在。</text>
+    </svg>
+    <p class="map-caption"><b>图 2.1</b>　《高等数学A》上册核心定理关联图。实线表示知识上的递进，砖红虚线表示柯西中值定理在极限情形下的特例。泰勒公式的 Peano 余项只描述 <span class="math"><i>x</i>→<i>x</i><sub>0</sub></span> 的局部行为，Lagrange 余项才给出可定量估计的表达式。</p>
+  </figure>
+
+  <p>这条链条里有两个容易被忽略的分岔。第一，介值定理只回答“至少有一个”，要得到“唯一”，必须再接单调性；第二，泰勒公式的 Peano 余项 <span class="math"><i>o</i>((<i>x</i>−<i>x</i><sub>0</sub>)<sup><i>n</i></sup>)</span> 只控制 <span class="math"><i>x</i>→<i>x</i><sub>0</sub></span> 时的局部符号，不能拿来证明远离展开点的全局不等式；若要定量，需要 Lagrange 余项或回到导数单调性。洛必达法则也是同一回事：它是柯西中值定理的极限推论，先有 <span class="math">0/0</span> 或 <span class="math">∞/∞</span> 型、可导性和导数之比极限存在这些前提，才有“等于”。</p>
+
+  <h3 id="s2-1">2.1　《高数形式指纹与转译对照总表》</h3>
+  <p>表 2.1 将四道样本归入统一的分析框架：第三列对应“高数透视”所调用的定理，第四列对应“边界核验”须逐条检查的前提，第五列则是可在高考解答中直接书写的构造函数或等价运算。需特别指出，第三列仅用于揭示结构来源，不构成高考规范步骤，最终正式解答以第五列为准。</p>
+
+  <div class="table-wrap">
+    <p class="table-caption"><b>表 2.1</b>　高数形式指纹与转译对照总表（2022—2026 年四道高考导数样本）</p>
+    <table class="fp-table" aria-label="高数形式指纹与转译对照总表">
+      <colgroup><col><col><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th scope="col">题目样本</th>
+          <th scope="col">形式指纹</th>
+          <th scope="col">触发的高数定理</th>
+          <th scope="col">必查边界陷阱</th>
+          <th scope="col">高中合规构造函数原型</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>2025 新课标Ⅱ卷<br>第 18 题</strong><br><span class="muted">三阶余项 + 对称差</span></td>
+          <td><span class="math">ln(1+<i>x</i>) − [<i>x</i> − <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>x</i><sup>2</sup> + <i>kx</i><sup>3</sup>]</span>；<span class="math"><i>f</i>′</span> 有因子 <span class="math"><i>x</i><sup>2</sup></span>；<span class="math"><i>g</i>(<i>t</i>) = <i>f</i>(<i>x</i><sub>1</sub>+<i>t</i>) − <i>f</i>(<i>x</i><sub>1</sub>−<i>t</i>)</span> 为对称差。</td>
+          <td>介值定理 + 单调性；泰勒系数比较；拉格朗日中值定理或对称差求导。</td>
+          <td><span class="math"><i>k</i> ≥ 1/3</span> 时三阶主项不再为正，正半轴零点消失；<span class="math"><i>x</i>=0</span> 是 <span class="math"><i>f</i>′</span> 的二重零点，不是极值点；<span class="math"><i>g</i></span> 的讨论区间只到 <span class="math"><i>x</i><sub>1</sub></span>。</td>
+          <td>先写 <span class="math"><i>f</i>′(<i>x</i>) = <span class="frac"><span class="num"><i>x</i><sup>2</sup>(1−3<i>k</i>−3<i>kx</i>)</span><span class="den">1+<i>x</i></span></span></span> 判号，再定 <span class="math"><i>x</i><sub>1</sub></span> 与 <span class="math"><i>x</i><sub>2</sub></span>；<span class="math"><i>g</i>′(<i>t</i>)</span> 通分后用 <span class="math"><i>u</i><sup>2</sup>/(1+<i>u</i>)</span> 的单调性；令 <span class="math"><i>t</i>→<i>x</i><sub>1</sub><sup>−</sup></span> 得 <span class="math"><i>f</i>(2<i>x</i><sub>1</sub>) &lt; 0</span>。</td>
+        </tr>
+        <tr>
+          <td><strong>2026 全国Ⅱ卷<br>第 19 题</strong><br><span class="muted">割线斜率 + 对称和</span></td>
+          <td><span class="math"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>) &gt; <i>m</i></span> 是等长增量比较；<span class="math"><i>f</i>(<i>k</i>+<i>x</i>) + <i>f</i>(<i>k</i>−<i>x</i>) − 2<i>f</i>(<i>k</i>)</span> 是二阶中心差；<span class="math"><i>f</i>″(<i>x</i>) = (<i>x</i>+2)<i>e</i><sup><i>x</i></sup></span>。</td>
+          <td>拉格朗日中值定理（割线斜率）；二阶导数与凹凸性；泰勒展开到二阶判断局部符号。</td>
+          <td><span class="math"><i>m</i> &lt; 0</span> 时同除 <span class="math"><i>m</i></span> 不等号反向，且 <span class="math"><i>x</i>→∞</span> 必失败；<span class="math"><i>m</i>=0</span> 单独排除；<span class="math"><i>k</i>=−2</span> 时 <span class="math"><i>f</i>″(−2)=0</span>，不能只验单点二阶导。</td>
+          <td>令 <span class="math"><i>F</i>(<i>x</i>) = <i>f</i>(<i>x</i>) − <i>x</i></span>，在 <span class="math">[0,+∞)</span> 上判 <span class="math"><i>F</i>′</span> 单调；第 (3) 问令 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>) = <i>f</i>(<i>k</i>+<i>x</i>) + <i>f</i>(<i>k</i>−<i>x</i>) − 2<i>f</i>(<i>k</i>)</span>，直接计算 <span class="math"><i>H</i><sub><i>k</i></sub>″(<i>x</i>) = <i>e</i><sup><i>k</i></sup>[(<i>k</i>+2)(<i>e</i><sup><i>x</i></sup>+<i>e</i><sup>−<i>x</i></sup>)+<i>x</i>(<i>e</i><sup><i>x</i></sup>−<i>e</i><sup>−<i>x</i></sup>)]</span> 判号。</td>
+        </tr>
+        <tr>
+          <td><strong>2022 北京卷<br>第 20 题</strong><br><span class="muted">等长增量 + 乘积导数</span></td>
+          <td><span class="math"><i>f</i>(<i>s</i>+<i>t</i>) − <i>f</i>(<i>s</i>)</span> 与 <span class="math"><i>f</i>(<i>t</i>) − <i>f</i>(0)</span> 是两段长度为 <span class="math"><i>t</i></span> 的增量；<span class="math"><i>f</i>′ = <i>e</i><sup><i>x</i></sup>[ln(1+<i>x</i>) + 1/(1+<i>x</i>)]</span>；<span class="math"><i>g</i> = <i>f</i>′</span>。</td>
+          <td>拉格朗日中值定理（两个区间）；柯西中值或积分中值；变上限积分与平移；<span class="math"><i>g</i></span> 的单调性。</td>
+          <td><span class="math"><i>s</i> &lt; <i>t</i></span> 时 <span class="math">(<i>s</i>,<i>s</i>+<i>t</i>)</span> 与 <span class="math">(0,<i>t</i>)</span> 重叠，存在的中值点不能由区间直接比大小；<span class="math"><i>g</i></span> 只在 <span class="math">[0,+∞)</span> 上递增，不是在 <span class="math">(−1,+∞)</span> 上。</td>
+          <td>第 (2) 问求 <span class="math"><i>g</i>′</span> 并判正；第 (3) 问固定 <span class="math"><i>t</i>&gt;0</span>，构造 <span class="math"><i>h</i>(<i>s</i>) = <i>f</i>(<i>s</i>+<i>t</i>) − <i>f</i>(<i>s</i>) − <i>f</i>(<i>t</i>)</span>，用 <span class="math"><i>h</i>′(<i>s</i>) = <i>g</i>(<i>s</i>+<i>t</i>) − <i>g</i>(<i>s</i>) &gt; 0</span> 与 <span class="math"><i>h</i>(0)=0</span>。</td>
+        </tr>
+        <tr>
+          <td><strong>2024 新课标Ⅰ卷<br>第 18 题</strong><br><span class="muted">中心对称 + 三阶接触</span></td>
+          <td>令 <span class="math"><i>t</i>=<i>x</i>−1</span>，则 <span class="math">ln<span class="frac"><span class="num"><i>x</i></span><span class="den">2−<i>x</i></span></span> = ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span></span> 是奇函数；在 <span class="math"><i>t</i>=0</span> 处三阶接触，临界系数为 <span class="math">2/3</span>。</td>
+          <td>导数与单调性；泰勒公式（Peano 余项与系数比较）；洛必达法则（仅求局部极限）；中心对称。</td>
+          <td>Peano 余项 <span class="math"><i>o</i>(<i>t</i><sup>3</sup>)</span> 只控制 <span class="math"><i>t</i>→0</span>，不能推到 <span class="math"><i>t</i>→1<sup>−</sup></span>；<span class="math"><i>b</i>=−2/3</span> 时三阶主项为零，必须单独补证；‘当且仅当’还要检查 <span class="math"><i>x</i> ≤ 1</span> 的一侧。</td>
+          <td>先由 <span class="math"><i>f</i>(1)=<i>a</i></span> 与两侧符号锁定 <span class="math"><i>a</i>=−2</span>；再令 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>) = ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span> − 2<i>t</i> + <i>bt</i><sup>3</sup></span>；临界值 <span class="math"><i>b</i>=−2/3</span> 时用 <span class="math"><i>F</i>′ = 2<i>t</i><sup>4</sup>/(1−<i>t</i><sup>2</sup>) &gt; 0</span> 补证。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">注：表中“触发的高数定理”用于揭示结构来源，不直接写入高考解答；“高中合规构造函数原型”仅列出一种规范作答路径，并非唯一解法。四道样本的题面细节与完整推导见第三章。</p>
+</section>
+
+<!-- ================= 第三章 ================= -->
+<section class="chapter" id="ch3">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 03 · FOUR SAMPLES, FOUR BOUNDARY CHECKS</p>
+    <h2>第三章　“1+3”典型样本深度剖析与交互验证</h2>
+  </div>
+
+  <p class="lead">本章选取“1+3”道典型试题：一道引子题说明三阶余项如何决定零点与极值点，三道核心题分别探讨一阶斜率与二阶凹凸、拉格朗日中值区间重叠、高阶泰勒展开的局部与全局关系。各节均遵循统一脉络：<strong>① 形式指纹 → ② 高数透视 → ③ 定理边界核验 → ④ 高中合规转译</strong>。交互插图置于边界核验之后，用于改变参数并观察临界值附近的失效情形；图像仅作几何直观辅助，严格证明以文字推导为准。</p>
+
+  <!-- ===== §3.0 ===== -->
+  <section id="s3-0">
+    <h3>§3.0　引子：连续性与泰勒余项底色——2025 年新课标Ⅱ卷第 18 题</h3>
+
+    <div class="problem">
+      <p class="box-title"><span class="badge badge-navy">引子样本</span> 2025 年新课标Ⅱ卷 · 第 18 题</p>
+      <p>已知函数 <span class="math"><i>f</i>(<i>x</i>) = ln(1+<i>x</i>) − <i>x</i> + <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>x</i><sup>2</sup> − <i>kx</i><sup>3</sup></span>，其中 <span class="math">0 &lt; <i>k</i> &lt; 1/3</span>（函数定义域为 <span class="math">(−1,+∞)</span>）。</p>
+      <p>(1) 证明：在 <span class="math">(0,+∞)</span> 上存在唯一极值点 <span class="math"><i>x</i><sub>1</sub></span> 和唯一零点 <span class="math"><i>x</i><sub>2</sub></span>；<br>(2) 设 <span class="math"><i>g</i>(<i>t</i>) = <i>f</i>(<i>x</i><sub>1</sub>+<i>t</i>) − <i>f</i>(<i>x</i><sub>1</sub>−<i>t</i>)</span>，证明 <span class="math"><i>g</i>(<i>t</i>)</span> 在 <span class="math">[0,<i>x</i><sub>1</sub>)</span> 上单调递减，并比较 <span class="math">2<i>x</i><sub>1</sub></span> 与 <span class="math"><i>x</i><sub>2</sub></span> 的大小。</p>
+    </div>
+
+    <h4 class="step"><span class="step-no">①</span><span>形式指纹</span><span class="step-tag">三阶余项 · 二重零点 · 对称差</span></h4>
+    <p>第一眼容易把它当成“三次多项式加对数”的普通组合，真正的指纹是：<span class="math">ln(1+<i>x</i>)</span> 减去它在 0 处的二次泰勒多项式，再减去 <span class="math"><i>kx</i><sup>3</sup></span>。在 <span class="math">|<i>x</i>|&lt;1</span> 内展开：</p>
+    <div class="derive" aria-label="三阶余项展开">
+      <div class="derive-line"><span class="math">ln(1+<i>x</i>) = <i>x</i> − <span class="frac"><span class="num">1</span><span class="den">2</span></span><i>x</i><sup>2</sup> + <span class="frac"><span class="num">1</span><span class="den">3</span></span><i>x</i><sup>3</sup> − <span class="frac"><span class="num">1</span><span class="den">4</span></span><i>x</i><sup>4</sup> + <i>O</i>(<i>x</i><sup>5</sup>)</span><span class="eq-tag">(3.1)</span></div>
+      <div class="derive-line"><span class="math"><i>f</i>(<i>x</i>) = (<span class="frac"><span class="num">1</span><span class="den">3</span></span>−<i>k</i>)<i>x</i><sup>3</sup> − <span class="frac"><span class="num">1</span><span class="den">4</span></span><i>x</i><sup>4</sup> + <i>O</i>(<i>x</i><sup>5</sup>)</span><span class="eq-tag">(3.2)</span></div>
+      <div class="derive-line"><span class="math"><i>f</i>′(<i>x</i>) = <span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span> − 1 + <i>x</i> − 3<i>kx</i><sup>2</sup> = <i>x</i><sup>2</sup>(<span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span> − 3<i>k</i>) = <span class="frac"><span class="num"><i>x</i><sup>2</sup>(1−3<i>k</i>−3<i>kx</i>)</span><span class="den">1+<i>x</i></span></span></span><span class="eq-tag">(3.3)</span></div>
+    </div>
+    <p>式 (3.2) 说明，<span class="math"><i>x</i>→0<sup>+</sup></span> 时 <span class="math"><i>f</i></span> 的符号由 <span class="math">(1/3−<i>k</i>)<i>x</i><sup>3</sup></span> 决定，这就是题目精准限定 <span class="math">0&lt;<i>k</i>&lt;1/3</span> 的原因。式 (3.3) 又说明 <span class="math"><i>x</i>=0</span> 是 <span class="math"><i>f</i>′</span> 的二重零点，导数在 0 两侧不变号，所以 0 不是极值点。第 (2) 问的 <span class="math"><i>g</i>(<i>t</i>)</span> 则是关于 <span class="math"><i>x</i><sub>1</sub></span> 的对称差：求导后是 <span class="math"><i>f</i>′(<i>x</i><sub>1</sub>+<i>t</i>) + <i>f</i>′(<i>x</i><sub>1</sub>−<i>t</i>)</span>，正负两项在同一式中竞争。</p>
+
+    <h4 class="step"><span class="step-no">②</span><span>高数透视</span><span class="step-tag">介值定理确立存在性，严格单调性保证唯一性</span></h4>
+    <p><strong>（1）极值点与零点的存在唯一性。</strong>在定义域 <span class="math">(−1,+∞)</span> 内，<span class="math">1+<i>x</i>&gt;0</span> 且 <span class="math"><i>x</i><sup>2</sup>≥0</span>，故由式 (3.3)，<span class="math"><i>f</i>′(<i>x</i>)</span> 的符号完全取决于线性因子 <span class="math">1−3<i>k</i>−3<i>kx</i></span>。结合条件 <span class="math">0&lt;<i>k</i>&lt;1/3</span>，记</p>
+    <div class="derive" aria-label="极值点定位">
+      <div class="derive-line"><span class="math"><i>x</i><sub>1</sub> = <span class="frac"><span class="num">1−3<i>k</i></span><span class="den">3<i>k</i></span></span> = <span class="frac"><span class="num">1</span><span class="den">3<i>k</i></span></span> − 1 &gt; 0</span><span class="eq-tag">(3.4)</span></div>
+      <div class="derive-line"><span class="math"><i>f</i>′(<i>x</i>) &gt; 0 (<i>x</i>∈(−1,<i>x</i><sub>1</sub>)\{0})，<span class="thin"></span><i>f</i>′(<i>x</i>) &lt; 0 (<i>x</i>∈(<i>x</i><sub>1</sub>,+∞))</span><span class="eq-tag">(3.5)</span></div>
+    </div>
+    <p>由此可知，<span class="math"><i>f</i></span> 在 <span class="math">(−1,<i>x</i><sub>1</sub>]</span> 上严格递增，在 <span class="math">[<i>x</i><sub>1</sub>,+∞)</span> 上严格递减，故 <span class="math"><i>x</i><sub>1</sub></span> 为 <span class="math">(0,+∞)</span> 内唯一的极值点（极大值点），且 <span class="math"><i>f</i>(<i>x</i><sub>1</sub>)&gt;<i>f</i>(0)=0</span>。进一步考察无穷远处的渐近行为：</p>
+    <div class="eq" aria-label="无穷远行为">
+      <div class="eq-main"><span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>3</sup>[<span class="frac"><span class="num">ln(1+<i>x</i>)</span><span class="den"><i>x</i><sup>3</sup></span></span> − <span class="frac"><span class="num">1</span><span class="den"><i>x</i><sup>2</sup></span></span> + <span class="frac"><span class="num">1</span><span class="den">2<i>x</i></span></span> − <i>k</i>] → −∞ <span class="thin"></span>(<i>x</i>→+∞)</span></div>
+      <span class="eq-tag">(3.6)</span>
+    </div>
+    <p>故必存在 <span class="math"><i>M</i>&gt;<i>x</i><sub>1</sub></span> 使 <span class="math"><i>f</i>(<i>M</i>)&lt;0</span>。由闭区间 <span class="math">[<i>x</i><sub>1</sub>,<i>M</i>]</span> 上的零点存在定理（介值定理），存在 <span class="math"><i>x</i><sub>2</sub>∈(<i>x</i><sub>1</sub>,<i>M</i>)</span> 满足 <span class="math"><i>f</i>(<i>x</i><sub>2</sub>)=0</span>；结合 <span class="math"><i>f</i></span> 在 <span class="math">[<i>x</i><sub>1</sub>,+∞)</span> 上的严格递减性，该正零点唯一且满足 <span class="math"><i>x</i><sub>2</sub>&gt;<i>x</i><sub>1</sub></span>。</p>
+    <p><strong>（2）对称差的单调性与 <span class="math">2<i>x</i><sub>1</sub></span>、<span class="math"><i>x</i><sub>2</sub></span> 比较。</strong>对任意 <span class="math"><i>t</i>∈(0,<i>x</i><sub>1</sub>)</span>，利用恒等式 <span class="math">3<i>k</i>(1+<i>x</i><sub>1</sub>)=1</span> 代入式 (3.3)，得</p>
+    <div class="derive" aria-label="对称差求导">
+      <div class="derive-line"><span class="math"><i>f</i>′(<i>x</i><sub>1</sub>+<i>t</i>) = −<span class="frac"><span class="num">3<i>kt</i>(<i>x</i><sub>1</sub>+<i>t</i>)<sup>2</sup></span><span class="den">1+<i>x</i><sub>1</sub>+<i>t</i></span></span>，<span class="thin"></span><i>f</i>′(<i>x</i><sub>1</sub>−<i>t</i>) = <span class="frac"><span class="num">3<i>kt</i>(<i>x</i><sub>1</sub>−<i>t</i>)<sup>2</sup></span><span class="den">1+<i>x</i><sub>1</sub>−<i>t</i></span></span></span><span class="eq-tag">(3.7)</span></div>
+      <div class="derive-line"><span class="math"><i>g</i>′(<i>t</i>) = <i>f</i>′(<i>x</i><sub>1</sub>+<i>t</i>) + <i>f</i>′(<i>x</i><sub>1</sub>−<i>t</i>) = 3<i>kt</i>[<span class="frac"><span class="num">(<i>x</i><sub>1</sub>−<i>t</i>)<sup>2</sup></span><span class="den">1+<i>x</i><sub>1</sub>−<i>t</i></span></span> − <span class="frac"><span class="num">(<i>x</i><sub>1</sub>+<i>t</i>)<sup>2</sup></span><span class="den">1+<i>x</i><sub>1</sub>+<i>t</i></span></span>]</span><span class="eq-tag">(3.8)</span></div>
+    </div>
+    <p>记 <span class="math">φ(<i>u</i>) = <span class="frac"><span class="num"><i>u</i><sup>2</sup></span><span class="den">1+<i>u</i></span></span></span>（<span class="math"><i>u</i>&gt;0</span>），因 <span class="math">φ′(<i>u</i>) = <span class="frac"><span class="num"><i>u</i>(<i>u</i>+2)</span><span class="den">(1+<i>u</i>)<sup>2</sup></span></span> &gt; 0</span>，故 <span class="math">φ</span> 在 <span class="math">(0,+∞)</span> 上严格递增。由 <span class="math">0&lt;<i>x</i><sub>1</sub>−<i>t</i>&lt;<i>x</i><sub>1</sub>+<i>t</i></span> 即得 <span class="math"><i>g</i>′(<i>t</i>)&lt;0</span>。结合 <span class="math"><i>g</i></span> 在闭区间 <span class="math">[0,<i>x</i><sub>1</sub>]</span> 上的连续性，<span class="math"><i>g</i></span> 在 <span class="math">[0,<i>x</i><sub>1</sub>]</span> 上严格递减，从而</p>
+    <div class="eq" aria-label="比较2x1与x2">
+      <div class="eq-main"><span class="math"><i>f</i>(2<i>x</i><sub>1</sub>) = <i>g</i>(<i>x</i><sub>1</sub>) &lt; <i>g</i>(0) = 0 = <i>f</i>(<i>x</i><sub>2</sub>)</span></div>
+      <span class="eq-tag">(3.9)</span>
+    </div>
+    <p>又 <span class="math">2<i>x</i><sub>1</sub>,<i>x</i><sub>2</sub>∈(<i>x</i><sub>1</sub>,+∞)</span> 且 <span class="math"><i>f</i></span> 在该区间上严格递减，由式 (3.9) 立得 <span class="math"><i>x</i><sub>2</sub>&lt;2<i>x</i><sub>1</sub></span>。</p>
+
+    <h4 class="step"><span class="step-no">③</span><span>定理边界核验</span><span class="step-tag">k=1/3 与 k&gt;1/3 时结论的失效机制</span></h4>
+    <div class="warnbox">
+      <p class="box-title"><span class="badge badge-brick">临界参数</span> 为什么必须限制 <span class="math">0&lt;<i>k</i>&lt;1/3</span></p>
+      <p>若 <span class="math"><i>k</i>=1/3</span>，则 <span class="math"><i>f</i>′(<i>x</i>) = <i>x</i><sup>2</sup>(1/(1+<i>x</i>)−1) = −<i>x</i><sup>3</sup>/(1+<i>x</i>) &lt; 0</span> 对一切 <span class="math"><i>x</i>&gt;0</span> 成立；若 <span class="math"><i>k</i>&gt;1/3</span>，则 <span class="math">1/(1+<i>x</i>)&lt;1&lt;3<i>k</i></span>，同样有 <span class="math"><i>f</i>′(<i>x</i>)&lt;0</span>。两种情形下 <span class="math"><i>f</i></span> 都在 <span class="math">(0,+∞)</span> 上严格递减，而 <span class="math"><i>f</i>(0)=0</span>，故 <span class="math"><i>f</i>(<i>x</i>)&lt;0</span>，正半轴没有零点，也没有正的极值点。</p>
+    </div>
+    <p>从 (3.2) 看更直接：<span class="math"><i>k</i>&lt;1/3</span> 时三阶主项系数为正，<span class="math"><i>f</i></span> 在 0 右侧先升到正值；<span class="math"><i>k</i>=1/3</span> 时三阶项消失，主项降为 <span class="math">−<i>x</i><sup>4</sup>/4</span>；<span class="math"><i>k</i>&gt;1/3</span> 时三阶项系数为负，<span class="math"><i>f</i></span> 在 0 右侧立即为负。题目给 <span class="math">0&lt;<i>k</i>&lt;1/3</span>，恰好排除了这两种“正半轴没有 x<sub>2</sub>”的情况。</p>
+    <p>另外三处边界也值得写明。第一，<span class="math"><i>x</i>=0</span> 是 <span class="math"><i>f</i>′</span> 的二重零点，<span class="math"><i>f</i>′</span> 在 0 两侧均为正，<strong>0 不是极值点</strong>；若把“<span class="math"><i>f</i>′</span> 的零点”直接当成极值点，就会多数出一个 <span class="math"><i>x</i>=0</span>。第二，<span class="math"><i>g</i></span> 的求导式 (3.8) 在 <span class="math"><i>t</i>=<i>x</i><sub>1</sub></span> 处不能直接套用“开区间内可导”的表述，但 <span class="math"><i>g</i></span> 在端点连续，可由 <span class="math">(0,<i>x</i><sub>1</sub>)</span> 内的严格递减延拓到 <span class="math">[0,<i>x</i><sub>1</sub>]</span>。第三，要得到 <span class="math"><i>x</i><sub>2</sub>&lt;2<i>x</i><sub>1</sub></span>，必须证明 <span class="math"><i>f</i>(2<i>x</i><sub>1</sub>)&lt;0</span>，而不能只停在“<span class="math">≤0</span>”；严格递减正好提供了严格不等号。</p>
+
+    <figure class="interactive" id="fig1">
+      <div class="fig-head">
+        <div><span class="fig-index">FIG. 1 · 交互插图</span><span class="fig-title">三阶主项决定正半轴有没有零点：拖动参数 <span class="math"><i>k</i></span></span></div>
+        <span class="fig-badge screen-only">可交互</span>
+      </div>
+      <div class="fig-stage"><canvas id="fig1Canvas" role="img" aria-label="参数 k 变化时函数 f 的曲线、极值点 x1、零点 x2 与 2x1 的位置关系"></canvas></div>
+      <div class="fig-controls">
+        <div class="control">
+          <label class="control-label" for="fig1K">参数 <span class="math"><i>k</i></span></label>
+          <input id="fig1K" type="range" min="0.05" max="0.45" step="0.001" value="0.12" aria-describedby="fig1Status">
+          <output id="fig1Out" for="fig1K">0.120</output>
+        </div>
+        <label class="switch"><input type="checkbox" id="fig1Symlog" checked><span class="switch-track" aria-hidden="true"></span><span>非等距纵轴 (<span class="math">asinh</span>)</span></label>
+        <label class="switch"><input type="checkbox" id="fig1Taylor"><span class="switch-track" aria-hidden="true"></span><span>叠加三阶主项 <span class="math">(<span class="frac"><span class="num">1</span><span class="den">3</span></span>−<i>k</i>)<i>x</i><sup>3</sup></span></span></label>
+      </div>
+      <div class="fig-status" id="fig1Status" aria-live="polite"></div>
+      <figcaption><b>图 3.1</b>　固定 <span class="math"><i>k</i></span> 后，<span class="math"><i>f</i></span> 的曲线（藏青实线）与三阶主项（金色虚线，可开关）叠放，浅蓝阴影标出正半轴 <span class="math"><i>f</i>(<i>x</i>)&gt;0</span> 区域。实心点标出极大值点 <span class="math"><i>x</i><sub>1</sub></span> 与零点 <span class="math"><i>x</i><sub>2</sub></span>，空心菱形标出 <span class="math">2<i>x</i><sub>1</sub></span>。由于 <span class="math"><i>k</i></span> 接近 <span class="math">1/3</span> 时极大值 <span class="math"><i>f</i>(<i>x</i><sub>1</sub>)</span> 远小于两端负值，默认采用自适应 <span class="math">asinh</span> 非等距纵轴（零轴附近近似线性放大、远离零轴按对数压缩），以便清晰呈现正峰与零点结构。<span class="fig-hint screen-only">操作：拖动滑块改变 <span class="math"><i>k</i></span>；可切换“非等距纵轴”与线性纵轴对比，或叠加三阶主项观察原点邻域贴合度。</span></figcaption>
+    </figure>
+
+    <h4 class="step"><span class="step-no">④</span><span>高中合规转译</span><span class="step-tag">规范解答：求导判号 · 零点存在 · 构造对称差</span></h4>
+    <p>将上述高数视角完全转译为高中课标允许的运算，标准解答步骤如下：</p>
+    <ol class="tight">
+      <li><strong>第 (1) 问（唯一极值点与零点）：</strong>由 (3.3) 得 <span class="math"><i>f</i>′(<i>x</i>) = <span class="frac"><span class="num"><i>x</i><sup>2</sup>(1−3<i>k</i>−3<i>kx</i>)</span><span class="den">1+<i>x</i></span></span></span>（<span class="math"><i>x</i>&gt;−1</span>）。因 <span class="math">0&lt;<i>k</i>&lt;1/3</span>，记 <span class="math"><i>x</i><sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">3<i>k</i></span></span>−1 &gt; 0</span>。当 <span class="math"><i>x</i>∈(−1,0)∪(0,<i>x</i><sub>1</sub>)</span> 时 <span class="math"><i>f</i>′(<i>x</i>)&gt;0</span>，当 <span class="math"><i>x</i>&gt;<i>x</i><sub>1</sub></span> 时 <span class="math"><i>f</i>′(<i>x</i>)&lt;0</span>，故 <span class="math"><i>f</i></span> 在 <span class="math">(−1,<i>x</i><sub>1</sub>]</span> 上严格递增、在 <span class="math">[<i>x</i><sub>1</sub>,+∞)</span> 上严格递减；因此 <span class="math"><i>x</i><sub>1</sub></span> 是 <span class="math">(0,+∞)</span> 上唯一的极值点（极大值点），而 <span class="math"><i>x</i>=0</span> 两侧导数同正，非极值点。</li>
+      <li>因 <span class="math"><i>f</i>(0)=0</span> 且 <span class="math"><i>f</i></span> 在 <span class="math">[0,<i>x</i><sub>1</sub>]</span> 严格递增，故 <span class="math"><i>f</i>(<i>x</i><sub>1</sub>)&gt;0</span>。取 <span class="math"><i>M</i> = 1/<i>k</i> &gt; <span class="frac"><span class="num">1</span><span class="den">3<i>k</i></span></span>−1 = <i>x</i><sub>1</sub></span>，由基本不等式 <span class="math">ln(1+<i>u</i>)&lt;<i>u</i></span>（<span class="math"><i>u</i>&gt;0</span>）得
+        <span class="math"><i>f</i>(1/<i>k</i>) = ln(1+1/<i>k</i>) − 1/<i>k</i> − <span class="frac"><span class="num">1</span><span class="den">2<i>k</i><sup>2</sup></span></span> &lt; −<span class="frac"><span class="num">1</span><span class="den">2<i>k</i><sup>2</sup></span></span> &lt; 0</span>。由零点存在定理与 <span class="math"><i>f</i></span> 在 <span class="math">[<i>x</i><sub>1</sub>,+∞)</span> 的严格递减性，<span class="math"><i>f</i></span> 在 <span class="math">(<i>x</i><sub>1</sub>,1/<i>k</i>)</span>（亦即 <span class="math">(0,+∞)</span>）上存在唯一零点 <span class="math"><i>x</i><sub>2</sub></span>。</li>
+      <li><strong>第 (2) 问（单调性与大小比较）：</strong>对 <span class="math"><i>t</i>∈(0,<i>x</i><sub>1</sub>)</span>，由 <span class="math">1−3<i>k</i>=3<i>kx</i><sub>1</sub></span> 得 <span class="math"><i>g</i>′(<i>t</i>) = <i>f</i>′(<i>x</i><sub>1</sub>+<i>t</i>)+<i>f</i>′(<i>x</i><sub>1</sub>−<i>t</i>) = 3<i>kt</i>[φ(<i>x</i><sub>1</sub>−<i>t</i>)−φ(<i>x</i><sub>1</sub>+<i>t</i>)]</span>，其中 <span class="math">φ(<i>u</i>)=<span class="frac"><span class="num"><i>u</i><sup>2</sup></span><span class="den">1+<i>u</i></span></span></span> 在 <span class="math">(0,+∞)</span> 上满足 <span class="math">φ′(<i>u</i>)=<span class="frac"><span class="num"><i>u</i>(<i>u</i>+2)</span><span class="den">(1+<i>u</i>)<sup>2</sup></span></span>&gt;0</span>，严格递增。因 <span class="math">0&lt;<i>x</i><sub>1</sub>−<i>t</i>&lt;<i>x</i><sub>1</sub>+<i>t</i></span>，故 <span class="math"><i>g</i>′(<i>t</i>)&lt;0</span>；又 <span class="math"><i>g</i></span> 在 <span class="math">[0,<i>x</i><sub>1</sub>]</span> 连续，所以 <span class="math"><i>g</i></span> 在 <span class="math">[0,<i>x</i><sub>1</sub>]</span> 上严格递减（从而在 <span class="math">[0,<i>x</i><sub>1</sub>)</span> 上递减）。进而 <span class="math"><i>f</i>(2<i>x</i><sub>1</sub>) = <i>g</i>(<i>x</i><sub>1</sub>) &lt; <i>g</i>(0) = 0 = <i>f</i>(<i>x</i><sub>2</sub>)</span>；由 <span class="math">2<i>x</i><sub>1</sub>&gt;<i>x</i><sub>1</sub></span>、<span class="math"><i>x</i><sub>2</sub>&gt;<i>x</i><sub>1</sub></span> 及 <span class="math"><i>f</i></span> 在 <span class="math">[<i>x</i><sub>1</sub>,+∞)</span> 严格递减，得 <span class="math"><i>x</i><sub>2</sub>&lt;2<i>x</i><sub>1</sub></span>。</li>
+    </ol>
+    <p>整个解答未引入“泰勒”“拉格朗日”等超纲术语，仅依赖导数运算、单调性、零点存在定理与基本不等式，各端点与区间大小关系均严格闭合。</p>
+  </section>
+
+  <!-- ===== §3.1 ===== -->
+  <section id="s3-1">
+    <h3>§3.1　核心一：一阶斜率与二阶凹凸拐点——2026 年全国Ⅱ卷第 19 题</h3>
+
+    <div class="problem">
+      <p class="box-title"><span class="badge badge-navy">核心样本 1</span> 2026 年全国Ⅱ卷 · 第 19 题</p>
+      <p>已知函数 <span class="math"><i>f</i>(<i>x</i>) = <i>xe</i><sup><i>x</i></sup> + <i>ax</i> + <i>b</i></span>，曲线 <span class="math"><i>y</i>=<i>f</i>(<i>x</i>)</span> 在点 <span class="math">(0,<i>f</i>(0))</span> 处的切线方程为 <span class="math"><i>y</i>=−2<i>x</i>+1</span>。</p>
+      <p>(1) 求 <span class="math"><i>a</i>,<i>b</i></span> 的值；<br>(2) 当 <span class="math"><i>x</i>&gt;0</span> 时，<span class="math"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>) &gt; <i>m</i></span>，求 <span class="math"><i>m</i></span> 的取值范围；<br>(3) 当 <span class="math"><i>x</i>&gt;0</span> 时，<span class="math"><i>f</i>(<i>k</i>+<i>x</i>) + <i>f</i>(<i>k</i>−<i>x</i>) &gt; 2<i>f</i>(<i>k</i>)</span>，求 <span class="math"><i>k</i></span> 的最小值。</p>
+    </div>
+
+    <h4 class="step"><span class="step-no">①</span><span>形式指纹</span><span class="step-tag">切线定参 · 割线斜率 · 二阶中心差</span></h4>
+    <p>切线条件给的是函数值与一阶导数在 0 处的两个等式：<span class="math"><i>f</i>(0)=<i>b</i>=1</span>，<span class="math"><i>f</i>′(<i>x</i>)=(<i>x</i>+1)<i>e</i><sup><i>x</i></sup>+<i>a</i></span>，故 <span class="math"><i>f</i>′ (0)=1+<i>a</i>=−2</span>，得 <span class="math"><i>a</i>=−3</span>，<span class="math"><i>b</i>=1</span>。</p>
+    <p>第 (2) 问的 <span class="math"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>) &gt; <i>m</i></span> 是一个等长增量比较。移项得 <span class="math">[<i>f</i>(<i>x</i>+<i>m</i>) − (<i>x</i>+<i>m</i>)] &gt; [<i>f</i>(<i>x</i>) − <i>x</i>]</span>，所以令 <span class="math"><i>F</i>(<i>x</i>)=<i>f</i>(<i>x</i>)−<i>x</i>=<i>xe</i><sup><i>x</i></sup>−4<i>x</i>+1</span>。当 <span class="math"><i>m</i>≠0</span> 时，也可以写成割线斜率</p>
+    <div class="eq" aria-label="割线斜率">
+      <div class="eq-main"><span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>) := <span class="frac"><span class="num"><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>)</span><span class="den"><i>m</i></span></span>，<span class="thin"></span><i>f</i>(<i>x</i>+<i>m</i>) − <i>f</i>(<i>x</i>) − <i>m</i> = <i>m</i>(<i>S</i><sub><i>m</i></sub>(<i>x</i>) − 1)</span></div>
+      <span class="eq-tag">(3.10)</span>
+    </div>
+    <p>因此 <span class="math"><i>m</i>&gt;0</span> 时条件等价于 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)&gt;1</span>；<span class="math"><i>m</i>&lt;0</span> 时条件等价于 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)&lt;1</span>。这个符号分岔是本题第一个陷阱。</p>
+    <p>第 (3) 问是标准的二阶中心差：<span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>) := <i>f</i>(<i>k</i>+<i>x</i>)+<i>f</i>(<i>k</i>−<i>x</i>)−2<i>f</i>(<i>k</i>)</span>。把 <span class="math"><i>f</i>(<i>x</i>)=<i>xe</i><sup><i>x</i></sup>−3<i>x</i>+1</span> 代入，一次项与常数项全部抵消：</p>
+    <div class="derive" aria-label="中心差分解">
+      <div class="derive-line"><span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>) = <i>e</i><sup><i>k</i></sup>[<i>k</i>(<i>e</i><sup><i>x</i></sup>+<i>e</i><sup>−<i>x</i></sup>−2) + <i>x</i>(<i>e</i><sup><i>x</i></sup>−<i>e</i><sup>−<i>x</i></sup>)]</span><span class="eq-tag">(3.11)</span></div>
+      <div class="derive-line"><span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>) = <i>e</i><sup><i>k</i></sup>(<i>k</i>+2)<i>x</i><sup>2</sup> + <span class="frac"><span class="num"><i>e</i><sup><i>k</i></sup>(<i>k</i>+4)</span><span class="den">12</span></span><i>x</i><sup>4</sup> + <i>O</i>(<i>x</i><sup>6</sup>)</span><span class="eq-tag">(3.12)</span></div>
+    </div>
+    <p>式 (3.12) 表明，当 <span class="math"><i>x</i>→0<sup>+</sup></span> 时，<span class="math"><i>k</i>&lt;−2</span> 会使 <span class="math"><i>H</i><sub><i>k</i></sub></span> 局部取负；而当 <span class="math"><i>k</i>=−2</span> 时二次项消失，四次项系数为 <span class="math"><i>e</i><sup>−2</sup>/6&gt;0</span>，临界点仍可能成立。这正是后文“右侧指数主导”现象的解析源头。</p>
+
+    <h4 class="step"><span class="step-no">②</span><span>高数透视</span><span class="step-tag">F′ 的单调性分析与对称二阶导之和</span></h4>
+    <p><strong>（1）移位不等式（第 (2) 问）。</strong>引入辅助函数 <span class="math"><i>F</i>(<i>x</i>)=<i>f</i>(<i>x</i>)−<i>x</i>=<i>xe</i><sup><i>x</i></sup>−4<i>x</i>+1</span>，计算其一阶与二阶导数：</p>
+    <div class="derive" aria-label="F的导数">
+      <div class="derive-line"><span class="math"><i>F</i>′(<i>x</i>) = (<i>x</i>+1)<i>e</i><sup><i>x</i></sup> − 4，<span class="thin"></span><i>F</i>″(<i>x</i>) = (<i>x</i>+2)<i>e</i><sup><i>x</i></sup></span><span class="eq-tag">(3.13)</span></div>
+      <div class="derive-line"><span class="math"><i>F</i>′(0) = −3 &lt; 0，<span class="thin"></span><i>F</i>′(1) = 2<i>e</i>−4 &gt; 0，<span class="thin"></span><i>F</i>″(<i>x</i>) &gt; 0 <span class="thin"></span>(<i>x</i>≥0)</span><span class="eq-tag">(3.14)</span></div>
+    </div>
+    <p>由式 (3.14) 可知，<span class="math"><i>F</i>′</span> 在 <span class="math">[0,+∞)</span> 上严格递增，从而存在唯一零点 <span class="math">α∈(0,1)</span>；相应地，<span class="math"><i>F</i></span> 在 <span class="math">[0,α]</span> 上严格递减，在 <span class="math">[α,+∞)</span> 上严格递增。记 <span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)=<i>F</i>(<i>x</i>+<i>m</i>)−<i>F</i>(<i>x</i>)</span>，按 <span class="math"><i>m</i></span> 的符号分情形讨论：</p>
+    <p><strong>情形 1（<span class="math"><i>m</i>&gt;0</span>）。</strong>对任意 <span class="math"><i>x</i>&gt;0</span> 有 <span class="math"><i>x</i>+<i>m</i>&gt;<i>x</i>&gt;0</span>，由 <span class="math"><i>F</i>′</span> 在 <span class="math">[0,+∞)</span> 上的严格递增性得</p>
+    <div class="eq" aria-label="Dm单调">
+      <div class="eq-main"><span class="math"><i>D</i><sub><i>m</i></sub>′(<i>x</i>) = <i>F</i>′(<i>x</i>+<i>m</i>) − <i>F</i>′(<i>x</i>) &gt; 0 <span class="thin"></span>(<i>x</i>&gt;0)</span></div>
+      <span class="eq-tag">(3.15)</span>
+    </div>
+    <p>故 <span class="math"><i>D</i><sub><i>m</i></sub></span> 在 <span class="math">[0,+∞)</span> 上严格递增。结合连续性，<span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)&gt;0</span> 对一切 <span class="math"><i>x</i>&gt;0</span> 恒成立当且仅当右端点极限 <span class="math"><i>D</i><sub><i>m</i></sub>(0)≥0</span>，即</p>
+    <div class="eq" aria-label="端点条件">
+      <div class="eq-main"><span class="math"><i>D</i><sub><i>m</i></sub>(0) = <i>F</i>(<i>m</i>) − <i>F</i>(0) = <i>m</i>(<i>e</i><sup><i>m</i></sup>−4) ≥ 0 ⇔ <i>m</i> ≥ ln 4</span></div>
+      <span class="eq-tag">(3.16)</span>
+    </div>
+    <p>特别地，当 <span class="math"><i>m</i>=ln4</span> 时虽有 <span class="math"><i>D</i><sub><i>m</i></sub>(0)=0</span>，但严格递增性仍保证对一切 <span class="math"><i>x</i>&gt;0</span> 有 <span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)&gt;0</span>；而当 <span class="math">0&lt;<i>m</i>&lt;ln4</span> 时 <span class="math"><i>D</i><sub><i>m</i></sub>(0)&lt;0</span>，由连续性在原点右邻域内必有 <span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)&lt;0</span>，不合题意。</p>
+    <p><strong>情形 2（<span class="math"><i>m</i>≤0</span>）。</strong>当 <span class="math"><i>m</i>=0</span> 时，原不等式退化为 <span class="math">0&gt;0</span>，显然不成立。当 <span class="math"><i>m</i>&lt;0</span> 时，取 <span class="math"><i>x</i>&gt;α−<i>m</i>&gt;0</span>，则 <span class="math"><i>x</i>&gt;<i>x</i>+<i>m</i>&gt;α</span>；由 <span class="math"><i>F</i></span> 在 <span class="math">[α,+∞)</span> 上的严格递增性得 <span class="math"><i>F</i>(<i>x</i>+<i>m</i>)&lt;<i>F</i>(<i>x</i>)</span>，即 <span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)&lt;0</span>，亦不成立。综上，第 (2) 问的解集为 <span class="math"><i>m</i>∈[ln4,+∞)</span>。</p>
+    <p><strong>（2）二阶中心差与临界点（第 (3) 问）。</strong>记 <span class="math"><i>A</i>(<i>x</i>)=<i>e</i><sup><i>x</i></sup>+<i>e</i><sup>−<i>x</i></sup>−2&gt;0</span>，<span class="math"><i>B</i>(<i>x</i>)=<i>x</i>(<i>e</i><sup><i>x</i></sup>−<i>e</i><sup>−<i>x</i></sup>)&gt;0</span>（<span class="math"><i>x</i>&gt;0</span>），则 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)=<i>e</i><sup><i>k</i></sup>[<i>kA</i>(<i>x</i>)+<i>B</i>(<i>x</i>)]</span>。对临界值 <span class="math"><i>k</i>=−2</span>，求二阶导得</p>
+    <div class="derive" aria-label="k=-2时中心差的二阶导">
+      <div class="derive-line"><span class="math"><i>H</i><sub>−2</sub>″(<i>x</i>) = <i>f</i>″(−2+<i>x</i>) + <i>f</i>″(−2−<i>x</i>)</span><span class="eq-tag">(3.17)</span></div>
+      <div class="derive-line"><span class="math">= <i>x</i><i>e</i><sup>−2+<i>x</i></sup> − <i>x</i><i>e</i><sup>−2−<i>x</i></sup> = <i>x</i>(<i>e</i><sup>−2+<i>x</i></sup>−<i>e</i><sup>−2−<i>x</i></sup>) &gt; 0 <span class="thin"></span>(<i>x</i>&gt;0)</span><span class="eq-tag">(3.18)</span></div>
+    </div>
+    <p>结合初始条件 <span class="math"><i>H</i><sub>−2</sub>(0)=<i>H</i><sub>−2</sub>′(0)=0</span>，连续两次应用单调性即得 <span class="math"><i>H</i><sub>−2</sub>(<i>x</i>)&gt;0</span>（<span class="math"><i>x</i>&gt;0</span>）。对任意 <span class="math"><i>k</i>&gt;−2</span>，由比较分解</p>
+    <div class="eq" aria-label="k>-2时推广">
+      <div class="eq-main"><span class="math"><i>kA</i>(<i>x</i>)+<i>B</i>(<i>x</i>) = [−2<i>A</i>(<i>x</i>)+<i>B</i>(<i>x</i>)] + (<i>k</i>+2)<i>A</i>(<i>x</i>) &gt; 0 <span class="thin"></span>(<i>x</i>&gt;0)</span></div>
+      <span class="eq-tag">(3.19)</span>
+    </div>
+    <p>立知 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)&gt;0</span>；反之，当 <span class="math"><i>k</i>&lt;−2</span> 时，由泰勒展开式 (3.12) 可知 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)=<i>e</i><sup><i>k</i></sup>(<i>k</i>+2)<i>x</i><sup>2</sup>+<i>O</i>(<i>x</i><sup>4</sup>)</span> 在 <span class="math"><i>x</i>→0<sup>+</sup></span> 时严格为负，不合题意。故 <span class="math"><i>k</i><sub>min</sub>=−2</span>。</p>
+    <p>式 (3.18) 揭示了“右侧指数主导”的解析机制：尽管 <span class="math"><i>f</i>″(<i>x</i>)=(<i>x</i>+2)<i>e</i><sup><i>x</i></sup></span> 在 <span class="math">(−∞,−2)</span> 上为负（上凸）、在 <span class="math">(−2,+∞)</span> 上为正（下凸），但在关于 <span class="math">−2</span> 对称的两点处，右侧正项 <span class="math"><i>x</i><i>e</i><sup>−2+<i>x</i></sup></span> 恒大于左侧负项的绝对值 <span class="math"><i>x</i><i>e</i><sup>−2−<i>x</i></sup></span>，从而二阶导对称和恒正。单点条件 <span class="math"><i>f</i>″(−2)=0</span> 虽使局部二阶判别退化，但对称和仍保证整体下凸性成立。</p>
+
+    <h4 class="step"><span class="step-no">③</span><span>定理边界核验</span><span class="step-tag">m 的符号、x→+∞、k=−2 的退化</span></h4>
+    <div class="warnbox">
+      <p class="box-title"><span class="badge badge-brick">符号陷阱</span> 同除参数 <span class="math"><i>m</i></span> 须先讨论其符号</p>
+      <p>由 (3.10)，<span class="math"><i>m</i>&gt;0</span> 时 <span class="math"><i>f</i>(<i>x</i>+<i>m</i>)−<i>f</i>(<i>x</i>)&gt;<i>m</i></span> 等价于 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)&gt;1</span>；<span class="math"><i>m</i>&lt;0</span> 时同除负数，不等号反向，等价于 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)&lt;1</span>。如果一份解答直接写“即证 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)&gt;1</span>”而不分情况，<span class="math"><i>m</i>&lt;0</span> 的推理就是反的。</p>
+      <p>更隐蔽的是：<span class="math"><i>m</i>&lt;0</span> 时 <span class="math"><i>x</i>→0<sup>+</sup></span> 有 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)→<i>e</i><sup><i>m</i></sup>−3&lt;−2&lt;1</span>，在 0 附近看起来“满足反向后的条件”；但 <span class="math"><i>x</i></span> 充分大后 <span class="math"><i>x</i>+<i>m</i></span> 与 <span class="math"><i>x</i></span> 都落在 <span class="math"><i>F</i></span> 的递增区，且前者更小，<span class="math"><i>F</i>(<i>x</i>+<i>m</i>)&lt;<i>F</i>(<i>x</i>)</span>，条件失败。例如 <span class="math"><i>m</i>=−1</span>、<span class="math"><i>x</i>=3</span> 时，<span class="math"><i>f</i>(2)−<i>f</i>(3)=(2<i>e</i><sup>2</sup>−5)−(3<i>e</i><sup>3</sup>−8)≈−42.48&lt;−1</span>。局部可行不等于全局可行，负参数在这里没有留下任何区间。</p>
+    </div>
+    <p><span class="math"><i>m</i>=0</span> 是另一个端点：此时 <span class="math"><i>f</i>(<i>x</i>+0)−<i>f</i>(<i>x</i>)=0</span>，原不等式变成 <span class="math">0&gt;0</span>，必须排除。若用割线斜率法，<span class="math"><i>m</i>=0</span> 时分母为 0，本身就没有定义，不能靠“连续性”把它补进去。</p>
+    <p>第 (3) 问的边界集中在 <span class="math"><i>k</i>=−2</span>。必要条件 <span class="math"><i>k</i>≥−2</span> 可以由 (3.12) 在 <span class="math"><i>x</i>→0<sup>+</sup></span> 时读出；难点是 <span class="math"><i>k</i>=−2</span> 时 <span class="math"><i>f</i>″(−2)=0</span>，单点二阶导数判别失效，必须用 (3.18) 的对称和。还要注意，<span class="math"><i>F</i>″(<i>x</i>)=(<i>x</i>+2)<i>e</i><sup><i>x</i></sup></span> 只在 <span class="math"><i>x</i>&gt;−2</span> 时为正，所以 (3.15) 的单调性只能用于 <span class="math"><i>x</i>&gt;0</span> 的部分；不能把它误写成“<span class="math"><i>F</i>′</span> 在整个定义域上递增”。</p>
+
+    <figure class="interactive" id="fig2">
+      <div class="fig-head">
+        <div><span class="fig-index">FIG. 2 · 交互插图</span><span class="fig-title">割线斜率与对称差：两个模式检查 <span class="math"><i>m</i></span> 与 <span class="math"><i>k</i></span> 的边界</span></div>
+        <span class="fig-badge screen-only">可交互</span>
+      </div>
+      <div class="fig-stage"><canvas id="fig2Canvas" role="img" aria-label="模式 A 绘制割线斜率 S_m(x) 与阈值 1，模式 B 绘制对称差 H_k(x) 与零轴，并高亮失败区间"></canvas></div>
+      <div class="fig-controls">
+        <div class="seg" role="group" aria-label="选择模式">
+          <button type="button" id="fig2ModeA" data-mode="A" aria-pressed="true">模式 A · 割线斜率</button>
+          <button type="button" id="fig2ModeB" data-mode="B" aria-pressed="false">模式 B · 对称差 <span class="math"><i>H</i><sub><i>k</i></sub></span></button>
+        </div>
+        <div class="control">
+          <label class="control-label" id="fig2ParamLabel" for="fig2Param">参数 <span class="math"><i>m</i></span></label>
+          <input id="fig2Param" type="range" min="-2" max="2.2" step="0.05" value="1" aria-describedby="fig2Status">
+          <output id="fig2Out" for="fig2Param">1.00</output>
+        </div>
+      </div>
+      <div class="fig-status" id="fig2Status" aria-live="polite"></div>
+      <figcaption><b>图 3.2</b>　<strong>模式 A</strong>：纵轴为割线斜率 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)</span>，横轴为 <span class="math"><i>x</i>∈(0,3.2]</span>，砖红虚线为阈值 1。红色区域标出失效区间：<span class="math"><i>m</i>&gt;0</span> 时 <span class="math"><i>S</i><sub><i>m</i></sub>&lt;1</span> 不满足条件，<span class="math"><i>m</i>&lt;0</span> 时 <span class="math"><i>S</i><sub><i>m</i></sub>&gt;1</span> 不满足条件。<strong>模式 B</strong>：纵轴为 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)</span>，横轴为 <span class="math"><i>x</i>∈[0,4]</span>；当 <span class="math"><i>k</i>&lt;−2</span> 时，红色区域标出 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)&lt;0</span> 的局部失效区间 <span class="math">(0,<i>x</i><sub>0</sub>)</span>。<span class="fig-hint screen-only">操作：先点选模式，再拖动下方参数滑块；模式 A 中 <span class="math">|<i>m</i>|&lt;0.075</span> 会自动吸附至 0 并提示“不成立”。模式 B 曲线超出纵轴视窗时沿上边界裁切。</span></figcaption>
+    </figure>
+
+    <h4 class="step"><span class="step-no">④</span><span>高中合规转译</span><span class="step-tag">规范解答：分类讨论 m · 二阶导一步判 H<sub>k</sub></span></h4>
+    <ol class="tight">
+      <li><strong>第 (1) 问：</strong>由 <span class="math"><i>f</i>(0)=<i>b</i>=1</span> 与 <span class="math"><i>f</i>′(0)=1+<i>a</i>=−2</span>，得 <span class="math"><i>a</i>=−3</span>，<span class="math"><i>b</i>=1</span>。</li>
+      <li><strong>第 (2) 问：</strong>令 <span class="math"><i>F</i>(<i>x</i>)=<i>f</i>(<i>x</i>)−<i>x</i>=<i>xe</i><sup><i>x</i></sup>−4<i>x</i>+1</span>，则 <span class="math"><i>F</i>′(<i>x</i>)=(<i>x</i>+1)<i>e</i><sup><i>x</i></sup>−4</span>，<span class="math"><i>F</i>″(<i>x</i>)=(<i>x</i>+2)<i>e</i><sup><i>x</i></sup>&gt;0</span>（<span class="math"><i>x</i>≥0</span>）。故 <span class="math"><i>F</i>′</span> 在 <span class="math">[0,+∞)</span> 上严格递增；又 <span class="math"><i>F</i>′(0)=−3&lt;0</span>、<span class="math"><i>F</i>′(1)=2<i>e</i>−4&gt;0</span>，故 <span class="math"><i>F</i>′</span> 存在唯一零点 <span class="math">α∈(0,1)</span>，<span class="math"><i>F</i></span> 在 <span class="math">[0,α]</span> 递减、在 <span class="math">[α,+∞)</span> 严格递增。
+        <br>① 若 <span class="math"><i>m</i>&gt;0</span>：令 <span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)=<i>F</i>(<i>x</i>+<i>m</i>)−<i>F</i>(<i>x</i>)</span>（<span class="math"><i>x</i>≥0</span>），则 <span class="math"><i>D</i><sub><i>m</i></sub>′(<i>x</i>)=<i>F</i>′(<i>x</i>+<i>m</i>)−<i>F</i>′(<i>x</i>)&gt;0</span>，故 <span class="math"><i>D</i><sub><i>m</i></sub></span> 在 <span class="math">[0,+∞)</span> 严格递增。由连续性与严格单调性，<span class="math"><i>D</i><sub><i>m</i></sub>(<i>x</i>)&gt;0</span> 对一切 <span class="math"><i>x</i>&gt;0</span> 成立当且仅当 <span class="math"><i>D</i><sub><i>m</i></sub>(0)=<i>m</i>(<i>e</i><sup><i>m</i></sup>−4)≥0</span>，即 <span class="math"><i>m</i>≥ln4</span>。
+        <br>② 若 <span class="math"><i>m</i>=0</span>：原式化为 <span class="math">0&gt;0</span>，不成立。
+        <br>③ 若 <span class="math"><i>m</i>&lt;0</span>：取 <span class="math"><i>x</i>&gt;α−<i>m</i>&gt;0</span>，则 <span class="math"><i>x</i>&gt;<i>x</i>+<i>m</i>&gt;α</span>，由 <span class="math"><i>F</i></span> 在 <span class="math">[α,+∞)</span> 严格递增得 <span class="math"><i>F</i>(<i>x</i>+<i>m</i>)&lt;<i>F</i>(<i>x</i>)</span>，不成立。综上 <span class="math"><i>m</i>∈[ln4,+∞)</span>。</li>
+      <li><strong>第 (3) 问：</strong>令 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)=<i>f</i>(<i>k</i>+<i>x</i>)+<i>f</i>(<i>k</i>−<i>x</i>)−2<i>f</i>(<i>k</i>)</span>（<span class="math"><i>x</i>≥0</span>），则 <span class="math"><i>H</i><sub><i>k</i></sub>(0)=<i>H</i><sub><i>k</i></sub>′(0)=0</span>，且</li>
+    </ol>
+    <div class="eq" aria-label="高中写法Hk二阶导">
+      <div class="eq-main"><span class="math"><i>H</i><sub><i>k</i></sub>″(<i>x</i>) = <i>f</i>″(<i>k</i>+<i>x</i>) + <i>f</i>″(<i>k</i>−<i>x</i>) = <i>e</i><sup><i>k</i></sup>[(<i>k</i>+2)(<i>e</i><sup><i>x</i></sup>+<i>e</i><sup>−<i>x</i></sup>) + <i>x</i>(<i>e</i><sup><i>x</i></sup>−<i>e</i><sup>−<i>x</i></sup>)]</span></div>
+      <span class="eq-tag">(3.20)</span>
+    </div>
+    <p>① 当 <span class="math"><i>k</i>≥−2</span> 时，对一切 <span class="math"><i>x</i>&gt;0</span> 有 <span class="math">(<i>k</i>+2)(<i>e</i><sup><i>x</i></sup>+<i>e</i><sup>−<i>x</i></sup>)≥0</span> 且 <span class="math"><i>x</i>(<i>e</i><sup><i>x</i></sup>−<i>e</i><sup>−<i>x</i></sup>)&gt;0</span>，故 <span class="math"><i>H</i><sub><i>k</i></sub>″(<i>x</i>)&gt;0</span>；由此 <span class="math"><i>H</i><sub><i>k</i></sub>′</span> 在 <span class="math">[0,+∞)</span> 严格递增，<span class="math"><i>H</i><sub><i>k</i></sub>′(<i>x</i>)&gt;<i>H</i><sub><i>k</i></sub>′(0)=0</span>，进而 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)&gt;<i>H</i><sub><i>k</i></sub>(0)=0</span>，合题意。② 当 <span class="math"><i>k</i>&lt;−2</span> 时，<span class="math"><i>H</i><sub><i>k</i></sub>″(0)=2(<i>k</i>+2)<i>e</i><sup><i>k</i></sup>&lt;0</span>；由 <span class="math"><i>H</i><sub><i>k</i></sub>″</span> 的连续性，存在 <span class="math"><i>δ</i>&gt;0</span> 使 <span class="math"><i>x</i>∈(0,<i>δ</i>)</span> 时 <span class="math"><i>H</i><sub><i>k</i></sub>″(<i>x</i>)&lt;0</span>，故 <span class="math"><i>H</i><sub><i>k</i></sub>′(<i>x</i>)&lt;0</span>、<span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)&lt;0</span>，不合题意。综上，<span class="math"><i>k</i><sub>min</sub>=−2</span>。全程不依赖泰勒展开，仅使用求导与单调性一步闭合。</p>
+  </section>
+
+  <!-- ===== §3.2 ===== -->
+  <section id="s3-2">
+    <h3>§3.2　核心二：定理边界核验与逻辑辨伪——2022 年北京卷第 20 题</h3>
+
+    <div class="problem">
+      <p class="box-title"><span class="badge badge-navy">核心样本 2</span> 2022 年北京卷 · 第 20 题</p>
+      <p>已知函数 <span class="math"><i>f</i>(<i>x</i>) = <i>e</i><sup><i>x</i></sup> ln(1+<i>x</i>)</span>。</p>
+      <p>(1) 求曲线 <span class="math"><i>y</i>=<i>f</i>(<i>x</i>)</span> 在点 <span class="math">(0,<i>f</i>(0))</span> 处的切线方程；<br>(2) 设 <span class="math"><i>g</i>(<i>x</i>)=<i>f</i>′(<i>x</i>)</span>，讨论函数 <span class="math"><i>g</i>(<i>x</i>)</span> 在 <span class="math">[0,+∞)</span> 上的单调性；<br>(3) 证明：对任意的 <span class="math"><i>s</i>,<i>t</i>∈(0,+∞)</span>，有 <span class="math"><i>f</i>(<i>s</i>+<i>t</i>) &gt; <i>f</i>(<i>s</i>) + <i>f</i>(<i>t</i>)</span>。</p>
+    </div>
+
+    <h4 class="step"><span class="step-no">①</span><span>形式指纹</span><span class="step-tag">两段等长增量 · 乘积导数 · f′ 的单调性</span></h4>
+    <p>把要证的不等式移项，写成 <span class="math"><i>f</i>(<i>s</i>+<i>t</i>) − <i>f</i>(<i>s</i>) &gt; <i>f</i>(<i>t</i>) − <i>f</i>(0)</span>（因为 <span class="math"><i>f</i>(0)=ln1=0</span>）。左右都是长度为 <span class="math"><i>t</i></span> 的增量：左边起点在 <span class="math"><i>s</i></span>，右边起点在 0。题目的真正问题是：同一函数在两段等长区间上的平均斜率，哪一段更大？</p>
+    <div class="derive" aria-label="乘积求导">
+      <div class="derive-line"><span class="math"><i>f</i>′(<i>x</i>) = <i>e</i><sup><i>x</i></sup>[ln(1+<i>x</i>) + <span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span>]，<span class="thin"></span><i>g</i>(<i>x</i>) = <i>f</i>′(<i>x</i>)</span><span class="eq-tag">(3.21)</span></div>
+      <div class="derive-line"><span class="math"><i>g</i>′(<i>x</i>) = <i>e</i><sup><i>x</i></sup>[ln(1+<i>x</i>) + <span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span> + <span class="frac"><span class="num"><i>x</i></span><span class="den">(1+<i>x</i>)<sup>2</sup></span></span>]</span><span class="eq-tag">(3.22)</span></div>
+    </div>
+    <p>在 <span class="math"><i>x</i>≥0</span> 时，(3.22) 方括号里的三项都非负，且 <span class="math">1/(1+<i>x</i>)&gt;0</span>，所以 <span class="math"><i>g</i>′(<i>x</i>)&gt;0</span>，<span class="math"><i>g</i></span> 在 <span class="math">[0,+∞)</span> 上严格递增。注意这个结论的范围：<span class="math">ln(1+<i>x</i>)</span> 在 <span class="math">(−1,0)</span> 为负，<span class="math"><i>g</i></span> 在原点左侧并不递增，例如 <span class="math"><i>g</i>′(−1/2)=<i>e</i><sup>−1/2</sup>ln(1/2)&lt;0</span>。</p>
+
+    <h4 class="step"><span class="step-no">②</span><span>高数透视</span><span class="step-tag">积分平移严格证明与中值区间局限</span></h4>
+    <p><strong>（1）切线与导函数单调性。</strong>由 <span class="math"><i>f</i>(0)=0</span> 与 <span class="math"><i>f</i>′(0)=1</span> 知切线为 <span class="math"><i>y</i>=<i>x</i></span>；由式 (3.22)，<span class="math"><i>g</i>=<i>f</i>′</span> 在 <span class="math">[0,+∞)</span> 上严格递增且满足 <span class="math"><i>g</i>(0)=1</span>。</p>
+    <p><strong>（2）积分平移证明。</strong>在微积分框架下，借助牛顿—莱布尼茨公式将两段等长增量统一表为定积分。对任意 <span class="math"><i>s</i>,<i>t</i>&gt;0</span>，有</p>
+    <div class="derive" aria-label="积分平移证明">
+      <div class="derive-line"><span class="math"><i>f</i>(<i>s</i>+<i>t</i>) − <i>f</i>(<i>s</i>) = ∫<sub><i>s</i></sub><sup><i>s</i>+<i>t</i></sup><i>g</i>(<i>u</i>) d<i>u</i></span><span class="eq-tag">(3.23)</span></div>
+      <div class="derive-line"><span class="math">&gt; ∫<sub><i>s</i></sub><sup><i>s</i>+<i>t</i></sup><i>g</i>(<i>u</i>−<i>s</i>) d<i>u</i> = ∫<sub>0</sub><sup><i>t</i></sup><i>g</i>(<i>v</i>) d<i>v</i> = <i>f</i>(<i>t</i>) − <i>f</i>(0) = <i>f</i>(<i>t</i>)</span><span class="eq-tag">(3.24)</span></div>
+    </div>
+    <p>其中严格不等号源于：对任意 <span class="math"><i>u</i>∈(<i>s</i>,<i>s</i>+<i>t</i>)</span> 有 <span class="math"><i>u</i>&gt;<i>u</i>−<i>s</i>&gt;0</span>，而 <span class="math"><i>g</i></span> 在 <span class="math">[0,+∞)</span> 上严格递增，故逐点满足 <span class="math"><i>g</i>(<i>u</i>)&gt;<i>g</i>(<i>u</i>−<i>s</i>)</span>。几何上，将积分区间 <span class="math">[<i>s</i>,<i>s</i>+<i>t</i>]</span> 向左平移 <span class="math"><i>s</i></span> 至 <span class="math">[0,<i>t</i>]</span> 后，被积函数逐点严格减小，积分值随之严格减小。</p>
+    <p><strong>（3）与中值定理及固定主元法的关系。</strong>若固定 <span class="math"><i>t</i>&gt;0</span> 构造 <span class="math"><i>h</i>(<i>s</i>)=<i>f</i>(<i>s</i>+<i>t</i>)−<i>f</i>(<i>s</i>)−<i>f</i>(<i>t</i>)</span>，其导数 <span class="math"><i>h</i>′(<i>s</i>)=<i>g</i>(<i>s</i>+<i>t</i>)−<i>g</i>(<i>s</i>)&gt;0</span> 恰为积分平移思想的微分等价表述。相比之下，直接连用两次拉格朗日中值定理仅在 <span class="math"><i>s</i>≥<i>t</i></span> 时因 <span class="math"><i>ξ</i><sub>2</sub>&lt;<i>t</i>≤<i>s</i>&lt;<i>ξ</i><sub>1</sub></span> 而直接成立；当 <span class="math"><i>s</i>&lt;<i>t</i></span> 时两区间重叠，无法仅凭区间端点的次序判定 <span class="math"><i>ξ</i><sub>1</sub></span> 与 <span class="math"><i>ξ</i><sub>2</sub></span> 的大小。</p>
+
+    <h4 class="step"><span class="step-no">③</span><span>定理边界核验</span><span class="step-tag">辨析一份隐蔽的中值定理伪证</span></h4>
+    <div class="warnbox">
+      <p class="box-title"><span class="badge badge-brick">经典伪证</span> 连用两次拉格朗日，不能推出 <span class="math"><i>ξ</i><sub>1</sub>&gt;<i>ξ</i><sub>2</sub></span></p>
+      <p>对 <span class="math"><i>s</i>,<i>t</i>&gt;0</span>，由拉格朗日中值定理，存在 <span class="math"><i>ξ</i><sub>1</sub>∈(<i>s</i>,<i>s</i>+<i>t</i>)</span>、<span class="math"><i>ξ</i><sub>2</sub>∈(0,<i>t</i>)</span>，使</p>
+      <div class="eq" aria-label="两次拉格朗日">
+        <div class="eq-main"><span class="math"><i>f</i>(<i>s</i>+<i>t</i>) − <i>f</i>(<i>s</i>) = <i>t</i><i>f</i>′(<i>ξ</i><sub>1</sub>)，<span class="thin"></span><i>f</i>(<i>t</i>) − <i>f</i>(0) = <i>t</i><i>f</i>′(<i>ξ</i><sub>2</sub>)</span></div>
+        <span class="eq-tag">(3.25)</span>
+      </div>
+      <p>因为 <span class="math"><i>f</i>(0)=0</span>，只要 <span class="math"><i>f</i>′(<i>ξ</i><sub>1</sub>)&gt;<i>f</i>′(<i>ξ</i><sub>2</sub>)</span> 就能完成证明；又因为 <span class="math"><i>g</i>=<i>f</i>′</span> 递增，似乎只需 <span class="math"><i>ξ</i><sub>1</sub>&gt;<i>ξ</i><sub>2</sub></span>。但这是<strong>把“存在”当成了“可以任意排序”</strong>。当 <span class="math"><i>s</i>&lt;<i>t</i></span> 时，</p>
+      <div class="eq" aria-label="重叠区间">
+        <div class="eq-main"><span class="math">(<i>s</i>,<i>s</i>+<i>t</i>) ∩ (0,<i>t</i>) = (<i>s</i>,<i>t</i>) ≠ ∅</span></div>
+        <span class="eq-tag">(3.26)</span>
+      </div>
+      <p>两个中值点都可以落在这个重叠区里：<span class="math"><i>ξ</i><sub>1</sub></span> 只保证大于 <span class="math"><i>s</i></span>，<span class="math"><i>ξ</i><sub>2</sub></span> 只保证小于 <span class="math"><i>t</i></span>，从存在性陈述里读不出 <span class="math"><i>ξ</i><sub>1</sub>&gt;<i>ξ</i><sub>2</sub></span>。例如 <span class="math"><i>s</i>=0.6,<i>t</i>=1.8</span> 时，<span class="math"><i>ξ</i><sub>1</sub>∈(0.6,2.4)</span>、<span class="math"><i>ξ</i><sub>2</sub>∈(0,1.8)</span>，两者都在 <span class="math">(0.6,1.8)</span> 内是完全可能的区间位置。</p>
+    </div>
+    <p>此处须澄清一点：对于本题的具体函数 <span class="math"><i>f</i></span>，实际中值点确满足 <span class="math"><i>ξ</i><sub>1</sub>&gt;<i>ξ</i><sub>2</sub></span>，但该关系是在证得增量不等式之后的逆向推论，不可用于填补式 (3.25) 的逻辑缺口，否则便构成循环论证。图 3.3 所高亮的并非“真实中值点必然倒置”，而是“仅凭两个存在区间无法界定中值点的大小次序”。</p>
+    <p>边界核验还需检查 <span class="math"><i>g</i></span> 的单调范围。由 (3.22)，<span class="math"><i>g</i></span> 仅在 <span class="math">[0,+∞)</span> 上递增；<span class="math"><i>ξ</i><sub>1</sub></span>、<span class="math"><i>ξ</i><sub>2</sub></span> 均位于正半轴，因而满足条件。若将“<span class="math"><i>g</i></span> 在定义域 <span class="math">(−1,+∞)</span> 上递增”写入证明，则会引入新的范围错误。此外，<span class="math"><i>s</i>,<i>t</i>&gt;0</span> 为严格正数；若 <span class="math"><i>s</i>=0</span> 或 <span class="math"><i>t</i>=0</span>，不等式退化为等号，不再满足严格大于。</p>
+
+    <figure class="interactive" id="fig3">
+      <div class="fig-head">
+        <div><span class="fig-index">FIG. 3 · 交互插图</span><span class="fig-title">两个中值区间的重叠判定：拖动 <span class="math"><i>s</i></span> 与 <span class="math"><i>t</i></span> 观察重叠区间</span></div>
+        <span class="fig-badge screen-only">可交互</span>
+      </div>
+      <div class="fig-stage"><canvas id="fig3Canvas" role="img" aria-label="数轴标出区间 (0,t) 与 (s,s+t)，f 导函数的线性坐标图像，并在 s 小于 t 时高亮重叠区间 (s,t)"></canvas></div>
+      <div class="fig-controls">
+        <div class="control-pair">
+          <div class="control">
+            <label class="control-label" for="fig3S">参数 <span class="math"><i>s</i></span></label>
+            <input id="fig3S" type="range" min="0.2" max="3.0" step="0.1" value="0.6" aria-describedby="fig3Status">
+            <output id="fig3SOut" for="fig3S">0.60</output>
+          </div>
+          <div class="control">
+            <label class="control-label" for="fig3T">参数 <span class="math"><i>t</i></span></label>
+            <input id="fig3T" type="range" min="0.2" max="3.0" step="0.1" value="1.8" aria-describedby="fig3Status">
+            <output id="fig3TOut" for="fig3T">1.80</output>
+          </div>
+        </div>
+      </div>
+      <div class="fig-status" id="fig3Status" aria-live="polite"></div>
+      <figcaption><b>图 3.3</b>　上方数轴同步标出 <span class="math"><i>I</i><sub>2</sub>=(0,<i>t</i>)</span> 与 <span class="math"><i>I</i><sub>1</sub>=(<i>s</i>,<i>s</i>+<i>t</i>)</span>；下方以线性纵轴绘制导函数 <span class="math"><i>g</i>(<i>x</i>)=<i>f</i>′(<i>x</i>)=<i>e</i><sup><i>x</i></sup>[ln(1+<i>x</i>)+1/(1+<i>x</i>)]</span>，直观呈现其严格递增与指数上弯特征。当 <span class="math"><i>s</i>&lt;<i>t</i></span> 时，区间 <span class="math">(<i>s</i>,<i>t</i>)</span> 以红色斜线标示为区间重叠区；<span class="math"><i>s</i>=<i>t</i></span> 时两区间仅于端点相接；<span class="math"><i>s</i>&gt;<i>t</i></span> 时两区间分离，中值点次序方可由区间位置直接判定。<span class="fig-hint screen-only">操作：分别拖动 <span class="math"><i>s</i></span> 和 <span class="math"><i>t</i></span>，观察重叠区宽度随 <span class="math"><i>t</i>−<i>s</i></span> 的变化；状态栏同步给出 <span class="math"><i>ξ</i><sub>1</sub></span> 与 <span class="math"><i>ξ</i><sub>2</sub></span> 能否由区间直接排序的判断。</span></figcaption>
+    </figure>
+
+    <h4 class="step"><span class="step-no">④</span><span>高中合规转译</span><span class="step-tag">规范解答：固定 t，构造 h(s)</span></h4>
+    <ol class="tight">
+      <li><strong>第 (1) 问：</strong><span class="math"><i>f</i>(0)=0</span>，<span class="math"><i>f</i>′(<i>x</i>)=<i>e</i><sup><i>x</i></sup>[ln(1+<i>x</i>)+<span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span>]</span>，故 <span class="math"><i>f</i>′(0)=1</span>，切线方程为 <span class="math"><i>y</i>=<i>x</i></span>。</li>
+      <li><strong>第 (2) 问：</strong>由 (3.22)，当 <span class="math"><i>x</i>≥0</span> 时，<span class="math">ln(1+<i>x</i>)≥0</span>，<span class="math"><span class="frac"><span class="num">1</span><span class="den">1+<i>x</i></span></span>&gt;0</span>，<span class="math"><span class="frac"><span class="num"><i>x</i></span><span class="den">(1+<i>x</i>)<sup>2</sup></span></span>≥0</span>，故 <span class="math"><i>g</i>′(<i>x</i>)&gt;0</span>，<span class="math"><i>g</i></span> 在 <span class="math">[0,+∞)</span> 上严格单调递增。</li>
+      <li><strong>第 (3) 问：</strong>任取并固定 <span class="math"><i>t</i>&gt;0</span>，令 <span class="math"><i>h</i>(<i>s</i>)=<i>f</i>(<i>s</i>+<i>t</i>)−<i>f</i>(<i>s</i>)−<i>f</i>(<i>t</i>)</span>（<span class="math"><i>s</i>∈[0,+∞)</span>）。则 <span class="math"><i>h</i>′(<i>s</i>)=<i>g</i>(<i>s</i>+<i>t</i>)−<i>g</i>(<i>s</i>)</span>。因 <span class="math"><i>s</i>+<i>t</i>&gt;<i>s</i>≥0</span> 且 <span class="math"><i>g</i></span> 在 <span class="math">[0,+∞)</span> 严格递增，故 <span class="math"><i>h</i>′(<i>s</i>)&gt;0</span>，<span class="math"><i>h</i></span> 在 <span class="math">[0,+∞)</span> 上严格递增。从而对任意 <span class="math"><i>s</i>&gt;0</span> 有 <span class="math"><i>h</i>(<i>s</i>)&gt;<i>h</i>(0)=−<i>f</i>(0)=0</span>，即 <span class="math"><i>f</i>(<i>s</i>+<i>t</i>)&gt;<i>f</i>(<i>s</i>)+<i>f</i>(<i>t</i>)</span>。</li>
+    </ol>
+    <p>该证法对 <span class="math"><i>s</i>&lt;<i>t</i></span>、<span class="math"><i>s</i>=<i>t</i></span>、<span class="math"><i>s</i>&gt;<i>t</i></span> 统一适用，无需分类讨论，也规避了中值点排序漏洞；其解析本质与积分平移 (3.23)–(3.24) 完全一致。</p>
+  </section>
+
+  <!-- ===== §3.3 ===== -->
+  <section id="s3-3">
+    <h3>§3.3　核心三：高阶泰勒的局部探路与全局边界——2024 年新课标Ⅰ卷第 18 题</h3>
+
+    <div class="problem">
+      <p class="box-title"><span class="badge badge-navy">核心样本 3</span> 2024 年新课标Ⅰ卷 · 第 18 题</p>
+      <p>已知函数 <span class="math"><i>f</i>(<i>x</i>) = ln<span class="frac"><span class="num"><i>x</i></span><span class="den">2−<i>x</i></span></span> + <i>ax</i> + <i>b</i>(<i>x</i>−1)<sup>3</sup></span>，定义域为 <span class="math">(0,2)</span>。</p>
+      <p>(1) 若 <span class="math"><i>b</i>=0</span>，且 <span class="math"><i>f</i>′(<i>x</i>)≥0</span>，求 <span class="math"><i>a</i></span> 的最小值；<br>(2) 证明：曲线 <span class="math"><i>y</i>=<i>f</i>(<i>x</i>)</span> 是中心对称图形；<br>(3) 若 <span class="math"><i>f</i>(<i>x</i>)&gt;−2</span> 当且仅当 <span class="math">1&lt;<i>x</i>&lt;2</span>，求 <span class="math"><i>b</i></span> 的取值范围。</p>
+    </div>
+
+    <h4 class="step"><span class="step-no">①</span><span>形式指纹</span><span class="step-tag">中心对称 · 三阶接触 · 临界系数 2/3</span></h4>
+    <p>将对称中心自 <span class="math"><i>x</i>=1</span> 平移至原点：令 <span class="math"><i>t</i>=<i>x</i>−1∈(−1,1)</span>，则 <span class="math"><i>x</i>/(2−<i>x</i>)=(1+<i>t</i>)/(1−<i>t</i>)</span>，且</p>
+    <div class="derive" aria-label="对数比展开">
+      <div class="derive-line"><span class="math">ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span> = ln(1+<i>t</i>) − ln(1−<i>t</i>) = 2(<i>t</i> + <span class="frac"><span class="num">1</span><span class="den">3</span></span><i>t</i><sup>3</sup> + <span class="frac"><span class="num">1</span><span class="den">5</span></span><i>t</i><sup>5</sup> + ⋯)</span><span class="eq-tag">(3.27)</span></div>
+      <div class="derive-line"><span class="math"><i>f</i>(1+<i>t</i>) = <i>a</i> + (<i>a</i>+2)<i>t</i> + (<i>b</i>+<span class="frac"><span class="num">2</span><span class="den">3</span></span>)<i>t</i><sup>3</sup> + <span class="frac"><span class="num">2</span><span class="den">5</span></span><i>t</i><sup>5</sup> + <i>O</i>(<i>t</i><sup>7</sup>)</span><span class="eq-tag">(3.28)</span></div>
+    </div>
+    <p>式 (3.27) 是奇函数，式 (3.28) 的偶次项全部消失，这是中心对称的解析来源；<span class="math"><i>b</i></span> 与 <span class="math">2/3</span> 的差决定三阶项的符号，则是第 (3) 问的指纹。当第 (3) 问的“当且仅当”锁定 <span class="math"><i>a</i>=−2</span> 后，一次项消失，</p>
+    <div class="eq" aria-label="F_b的三阶展开">
+      <div class="eq-main"><span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>) := <i>f</i>(1+<i>t</i>)+2 = (<i>b</i>+<span class="frac"><span class="num">2</span><span class="den">3</span></span>)<i>t</i><sup>3</sup> + <span class="frac"><span class="num">2</span><span class="den">5</span></span><i>t</i><sup>5</sup> + <i>O</i>(<i>t</i><sup>7</sup>) = (<i>b</i>+<span class="frac"><span class="num">2</span><span class="den">3</span></span>)<i>t</i><sup>3</sup> + <i>o</i>(<i>t</i><sup>3</sup>)</span></div>
+      <span class="eq-tag">(3.29)</span>
+    </div>
+    <p>式 (3.29) 只告诉我们在 <span class="math"><i>t</i>→0</span> 时三阶主项是什么。它足够猜出临界值 <span class="math"><i>b</i>=−2/3</span>，却不足以证明这个值在整个 <span class="math">(1,2)</span> 上都成立。</p>
+
+    <h4 class="step"><span class="step-no">②</span><span>高数透视</span><span class="step-tag">连续性定参、局部必要性与全局充分性补证</span></h4>
+    <p><strong>（1）单调性与中心对称（第 (1)(2) 问）。</strong>当 <span class="math"><i>b</i>=0</span> 时，</p>
+    <div class="eq" aria-label="b=0的导数">
+      <div class="eq-main"><span class="math"><i>f</i>′(<i>x</i>) = <span class="frac"><span class="num">2</span><span class="den"><i>x</i>(2−<i>x</i>)</span></span> + <i>a</i>，<span class="thin"></span><i>x</i>(2−<i>x</i>) = 1−(<i>x</i>−1)<sup>2</sup> ∈ (0,1] <span class="thin"></span>(<i>x</i>∈(0,2))</span></div>
+      <span class="eq-tag">(3.30)</span>
+    </div>
+    <p>故 <span class="math">2/[<i>x</i>(2−<i>x</i>)]≥2</span>（当且仅当 <span class="math"><i>x</i>=1</span> 取等），由此 <span class="math"><i>f</i>′(<i>x</i>)≥0</span> 在 <span class="math">(0,2)</span> 上恒成立当且仅当 <span class="math"><i>a</i>≥−2</span>，即 <span class="math"><i>a</i><sub>min</sub>=−2</span>。此外，对任意 <span class="math"><i>x</i>∈(0,2)</span> 有 <span class="math">2−<i>x</i>∈(0,2)</span> 及</p>
+    <div class="eq" aria-label="中心对称">
+      <div class="eq-main"><span class="math"><i>f</i>(<i>x</i>)+<i>f</i>(2−<i>x</i>) = [ln<span class="frac"><span class="num"><i>x</i></span><span class="den">2−<i>x</i></span></span> + ln<span class="frac"><span class="num">2−<i>x</i></span><span class="den"><i>x</i></span></span>] + <i>a</i>[<i>x</i>+(2−<i>x</i>)] + <i>b</i>[(<i>x</i>−1)<sup>3</sup>+(1−<i>x</i>)<sup>3</sup>] = 2<i>a</i></span></div>
+      <span class="eq-tag">(3.31)</span>
+    </div>
+    <p>从而曲线关于点 <span class="math">(1,<i>a</i>)</span> 中心对称（该性质对任意 <span class="math"><i>a</i>∈ℝ</span> 恒成立）。</p>
+    <p><strong>（2）参数锁定与等价转化（第 (3) 问）。</strong>由“<span class="math"><i>f</i>(<i>x</i>)&gt;−2</span> 当且仅当 <span class="math">1&lt;<i>x</i>&lt;2</span>”可知 <span class="math"><i>f</i>(1)≤−2</span>；又由 <span class="math"><i>f</i></span> 在 <span class="math"><i>x</i>=1</span> 处的连续性，令 <span class="math"><i>x</i>→1<sup>+</sup></span> 得 <span class="math"><i>f</i>(1)≥−2</span>，故 <span class="math"><i>a</i>=<i>f</i>(1)=−2</span>。此时 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)=ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span>−2<i>t</i>+<i>bt</i><sup>3</sup></span> 在 <span class="math">(−1,1)</span> 上为奇函数且 <span class="math"><i>F</i><sub><i>b</i></sub>(0)=0</span>，原充要条件等价于</p>
+    <div class="eq" aria-label="等价条件">
+      <div class="eq-main"><span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>) &gt; 0 <span class="thin"></span>(∀<i>t</i>∈(0,1))</span></div>
+      <span class="eq-tag">(3.32)</span>
+    </div>
+    <p><strong>必要性。</strong>由三阶展开式 (3.29) 得 <span class="math">lim<sub><i>t</i>→0<sup>+</sup></sub><i>F</i><sub><i>b</i></sub>(<i>t</i>)/<i>t</i><sup>3</sup> = <i>b</i>+2/3</span>。若 <span class="math"><i>b</i>&lt;−2/3</span>，由极限保号性知在 <span class="math">0</span> 的右邻域内存在 <span class="math"><i>t</i>&gt;0</span> 使 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)&lt;0</span>，与式 (3.32) 矛盾，故必有 <span class="math"><i>b</i>≥−2/3</span>。</p>
+    <p><strong>充分性。</strong>考察临界值 <span class="math"><i>b</i>=−2/3</span>，有</p>
+    <div class="derive" aria-label="临界值全局补证">
+      <div class="derive-line"><span class="math"><i>F</i><sub>−2/3</sub>(<i>t</i>) = ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span> − 2<i>t</i> − <span class="frac"><span class="num">2</span><span class="den">3</span></span><i>t</i><sup>3</sup>，<span class="thin"></span><i>F</i><sub>−2/3</sub>(0) = 0</span><span class="eq-tag">(3.33)</span></div>
+      <div class="derive-line"><span class="math"><i>F</i><sub>−2/3</sub>′(<i>t</i>) = <span class="frac"><span class="num">2</span><span class="den">1−<i>t</i><sup>2</sup></span></span> − 2 − 2<i>t</i><sup>2</sup> = <span class="frac"><span class="num">2<i>t</i><sup>4</sup></span><span class="den">1−<i>t</i><sup>2</sup></span></span> &gt; 0 <span class="thin"></span>(<i>t</i>∈(0,1))</span><span class="eq-tag">(3.34)</span></div>
+    </div>
+    <p>故 <span class="math"><i>F</i><sub>−2/3</sub></span> 在 <span class="math">[0,1)</span> 上严格递增，对一切 <span class="math"><i>t</i>∈(0,1)</span> 有 <span class="math"><i>F</i><sub>−2/3</sub>(<i>t</i>)&gt;0</span>；当 <span class="math"><i>b</i>&gt;−2/3</span> 时，<span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)=<i>F</i><sub>−2/3</sub>(<i>t</i>)+(<i>b</i>+2/3)<i>t</i><sup>3</sup>&gt;0</span> 亦恒成立。综合必要与充分性，得 <span class="math"><i>b</i>∈[−2/3,+∞)</span>。</p>
+    <p>可见，Peano 余项仅用于确立临界值 <span class="math">−2/3</span> 与必要性；由于 <span class="math"><i>o</i>(<i>t</i><sup>3</sup>)</span> 在 <span class="math"><i>t</i>→1<sup>−</sup></span> 处无全局界，充分性必须通过式 (3.34) 的全局单调性予以补证。</p>
+
+    <h4 class="step"><span class="step-no">③</span><span>定理边界核验</span><span class="step-tag">局部必要 ≠ 全局充分；临界值须单独补证</span></h4>
+    <div class="warnbox">
+      <p class="box-title"><span class="badge badge-brick">局部越界</span> <span class="math">(<i>b</i>+2/3)<i>t</i><sup>3</sup>+<i>o</i>(<i>t</i><sup>3</sup>)</span> 不能直接推出全局</p>
+      <p>当 <span class="math"><i>b</i>&lt;−2/3</span> 时，<span class="math"><i>F</i><sub><i>b</i></sub></span> 在 <span class="math"><i>t</i>=0</span> 附近取负；但当 <span class="math"><i>t</i>→1<sup>−</sup></span> 时 <span class="math">ln((1+<i>t</i>)/(1−<i>t</i>))→+∞</span>，<span class="math"><i>F</i><sub><i>b</i></sub></span> 随后回升并穿过零轴（见图 3.4）。因此，它在 <span class="math"><i>x</i></span> 趋近 2 时满足 <span class="math"><i>f</i>(<i>x</i>)&gt;−2</span>，却在 <span class="math"><i>x</i></span> 趋近 1 时违背条件；仅凭右端趋势或“最终为正”会遗漏局部负值区间。</p>
+      <p>反过来，<span class="math"><i>b</i>=−2/3</span> 时三阶主项为 0，Peano 余项 <span class="math"><i>o</i>(<i>t</i><sup>3</sup>)</span> 的符号无法确定。若只写“由泰勒展开知 <span class="math"><i>b</i>≥−2/3</span> 充分”，逻辑上缺了 (3.33)–(3.34) 这一步；若写“<span class="math"><i>b</i>&gt;−2/3</span>”而漏掉等号，则漏掉了真正取到临界值的可行解。</p>
+    </div>
+    <p>洛必达法则在这里属于同一类误区。由 (3.29) 或洛必达，<span class="math">lim<sub><i>t</i>→0<sup>+</sup></sub><i>F</i><sub><i>b</i></sub>(<i>t</i>)/<i>t</i><sup>3</sup>=<i>b</i>+2/3</span>，这仍然只是 <span class="math"><i>t</i>→0<sup>+</sup></span> 的局部信息。并且洛必达本身是柯西中值定理的极限推论，要核对 <span class="math">0/0</span> 型、可导性、导数之比的极限存在等前提；它不是绕开全局证明的捷径。</p>
+    <p>“当且仅当”还要求检查 <span class="math"><i>x</i>≤1</span> 的一侧。由 <span class="math"><i>F</i><sub><i>b</i></sub></span> 的奇性，这一侧自动对应 <span class="math"><i>t</i>≤0</span> 时 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)≤0</span>；如果只证明 <span class="math"><i>x</i>∈(1,2)</span> 时 <span class="math"><i>f</i>(<i>x</i>)&gt;−2</span>，那只是“当”的一半。最后，<span class="math"><i>a</i>=−2</span> 的锁定同时用了 <span class="math"><i>f</i>(1)≤−2</span> 与 <span class="math"><i>x</i>→1<sup>+</sup></span> 的连续性；只从右侧取极限得到 <span class="math"><i>a</i>≥−2</span> 还不够。</p>
+
+    <figure class="interactive" id="fig4">
+      <div class="fig-head">
+        <div><span class="fig-index">FIG. 4 · 交互插图</span><span class="fig-title">局部主项与全局曲线：拖动 <span class="math"><i>b</i></span>，观察临界值以下的局部下穿区间</span></div>
+        <span class="fig-badge screen-only">可交互</span>
+      </div>
+      <div class="fig-stage"><canvas id="fig4Canvas" role="img" aria-label="在区间 (1,2) 上同时绘制 f(x)+2 与三阶主项 (b+2/3)(x−1)^3；当 b 小于负三分之二时用红色带标出局部为负的区间"></canvas></div>
+      <div class="fig-controls">
+        <div class="control">
+          <label class="control-label" for="fig4B">参数 <span class="math"><i>b</i></span></label>
+          <input id="fig4B" type="range" min="-1.5" max="0.5" step="0.01" value="-1.2" aria-describedby="fig4Status">
+          <output id="fig4BOut" for="fig4B">−1.20</output>
+        </div>
+        <button class="zoom-btn" id="fig4Zoom" type="button" aria-pressed="false">局部放大 <span class="math"><i>x</i>→1<sup>+</sup></span></button>
+      </div>
+      <div class="fig-status" id="fig4Status" aria-live="polite"></div>
+      <figcaption><b>图 3.4</b>　藏青实线为 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>x</i>)=<i>f</i>(<i>x</i>)+2</span>，砖红虚线为三阶主项 <span class="math"><i>T</i><sub><i>b</i></sub>(<i>x</i>)=(<i>b</i>+2/3)(<i>x</i>−1)<sup>3</sup></span>。当 <span class="math"><i>b</i>&lt;−2/3</span> 时，红色区域标出 <span class="math"><i>f</i>(<i>x</i>)+2&lt;0</span> 的局部失效区间 <span class="math">(1,1+<i>t</i><sub>0</sub>)</span>；<span class="math"><i>b</i>≥−2/3</span> 时全局曲线始终位于零轴上方。点击放大按钮可将横轴缩至 <span class="math"><i>x</i>∈[1,1.22]</span>，此时虚线主项与实线高度贴合，“先下穿后回升”的局部特征清晰可见。<span class="fig-hint screen-only">操作：拖动 <span class="math"><i>b</i></span>；点击“局部放大”切换视野，再次点击恢复 <span class="math"><i>x</i>∈[1,1.95]</span>。纵轴随当前视野与参数自动调整。</span></figcaption>
+    </figure>
+
+    <h4 class="step"><span class="step-no">④</span><span>高中合规转译</span><span class="step-tag">规范解答：因式分解判号 · 显式反例区间</span></h4>
+    <ol class="tight">
+      <li><strong>第 (1) 问：</strong><span class="math"><i>b</i>=0</span> 时，<span class="math"><i>f</i>′(<i>x</i>)=<span class="frac"><span class="num">2</span><span class="den"><i>x</i>(2−<i>x</i>)</span></span>+<i>a</i></span>（<span class="math"><i>x</i>∈(0,2)</span>）。由均值不等式 <span class="math"><i>x</i>(2−<i>x</i>)≤1</span>（当且仅当 <span class="math"><i>x</i>=1</span> 取等），得 <span class="math"><span class="frac"><span class="num">2</span><span class="den"><i>x</i>(2−<i>x</i>)</span></span>≥2</span>，故 <span class="math"><i>f</i>′(<i>x</i>)≥0</span> 恒成立当且仅当 <span class="math"><i>a</i>≥−2</span>，即 <span class="math"><i>a</i><sub>min</sub>=−2</span>。</li>
+      <li><strong>第 (2) 问：</strong>定义域 <span class="math">(0,2)</span> 关于 <span class="math"><i>x</i>=1</span> 对称，且对任意 <span class="math"><i>x</i>∈(0,2)</span> 有 <span class="math"><i>f</i>(<i>x</i>)+<i>f</i>(2−<i>x</i>)=2<i>a</i></span>，故曲线关于点 <span class="math">(1,<i>a</i>)</span> 中心对称。</li>
+      <li><strong>第 (3) 问：</strong>由“<span class="math"><i>f</i>(<i>x</i>)&gt;−2</span> 当且仅当 <span class="math">1&lt;<i>x</i>&lt;2</span>”及 <span class="math"><i>f</i></span> 在 <span class="math"><i>x</i>=1</span> 连续，得 <span class="math"><i>f</i>(1)≤−2</span> 且 <span class="math"><i>f</i>(1)=lim<sub><i>x</i>→1<sup>+</sup></sub><i>f</i>(<i>x</i>)≥−2</span>，从而 <span class="math"><i>a</i>=<i>f</i>(1)=−2</span>。令 <span class="math"><i>t</i>=<i>x</i>−1∈(−1,1)</span>，<span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)=<i>f</i>(1+<i>t</i>)+2=ln<span class="frac"><span class="num">1+<i>t</i></span><span class="den">1−<i>t</i></span></span>−2<i>t</i>+<i>bt</i><sup>3</sup></span>，则 <span class="math"><i>F</i><sub><i>b</i></sub></span> 为奇函数且 <span class="math"><i>F</i><sub><i>b</i></sub>(0)=0</span>；原条件等价于对一切 <span class="math"><i>t</i>∈(0,1)</span> 有 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)&gt;0</span>。求导得
+        <span class="math"><i>F</i><sub><i>b</i></sub>′(<i>t</i>) = <i>t</i><sup>2</sup>(<span class="frac"><span class="num">2</span><span class="den">1−<i>t</i><sup>2</sup></span></span> + 3<i>b</i>)</span>。</li>
+      <li><strong>充分性（<span class="math"><i>b</i>≥−2/3</span>）：</strong>对任意 <span class="math"><i>t</i>∈(0,1)</span>，有 <span class="math"><span class="frac"><span class="num">2</span><span class="den">1−<i>t</i><sup>2</sup></span></span>&gt;2</span>，故 <span class="math"><span class="frac"><span class="num">2</span><span class="den">1−<i>t</i><sup>2</sup></span></span>+3<i>b</i>&gt;2+3<i>b</i>≥0</span>，从而 <span class="math"><i>F</i><sub><i>b</i></sub>′(<i>t</i>)&gt;0</span>。<span class="math"><i>F</i><sub><i>b</i></sub></span> 在 <span class="math">[0,1)</span> 严格递增，故 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)&gt;<i>F</i><sub><i>b</i></sub>(0)=0</span>；再由奇性知 <span class="math"><i>t</i>∈(−1,0]</span> 时 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)≤0</span>，合题意。</li>
+      <li><strong>必要性（<span class="math"><i>b</i>&lt;−2/3</span>）：</strong>此时 <span class="math">0&lt;1+<span class="frac"><span class="num">2</span><span class="den">3<i>b</i></span></span>&lt;1</span>，记 <span class="math"><i>t</i><sub>1</sub> = √(1+<span class="frac"><span class="num">2</span><span class="den">3<i>b</i></span></span>) ∈ (0,1)</span>。当 <span class="math"><i>t</i>∈(0,<i>t</i><sub>1</sub>)</span> 时，<span class="math"><span class="frac"><span class="num">2</span><span class="den">1−<i>t</i><sup>2</sup></span></span>+3<i>b</i>&lt;0</span>，故 <span class="math"><i>F</i><sub><i>b</i></sub>′(<i>t</i>)&lt;0</span>，<span class="math"><i>F</i><sub><i>b</i></sub></span> 在 <span class="math">[0,<i>t</i><sub>1</sub>]</span> 严格递减，于是 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>t</i>)&lt;<i>F</i><sub><i>b</i></sub>(0)=0</span>，矛盾。综上，<span class="math"><i>b</i>∈[−2/3,+∞)</span>。</li>
+    </ol>
+    <p>上述解答全程不依赖泰勒公式或洛必达法则：充分性由一次放缩统一覆盖临界值与非临界值，必要性则直接构造出显式反例区间 <span class="math">(0,<i>t</i><sub>1</sub>)</span>，推导紧凑且无懈可击。</p>
+  </section>
+</section>
+
+<!-- ================= 第四章 ================= -->
+<section class="chapter" id="ch4">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 04 · DEEPSEEK WEB TEST &amp; HUMAN REVIEW</p>
+    <h2>第四章　<span class="nowrap">DeepSeek 网页端</span>实测与人工审稿框架</h2>
+  </div>
+
+  <p class="lead">为检验四步转译协议对大语言模型解题严谨性的实际约束效果，本文于 2026 年 12 月 18 日在 DeepSeek 网页端（<code>chat.deepseek.com</code>，统一关闭“深度思考”与“智能搜索”）对第三章的四道样本开展了 8 轮独立新会话对照实测，并按统一审稿量表逐题评定。</p>
+
+  <h3 id="s4-1">4.1　对照设计：无提示基线提问与注入四步协议</h3>
+  <p>实测采用同一时段、同一模型入口的两组独立会话（均关闭深度思考与智能搜索，避免外部搜题干扰）。对照组新建对话，仅发送原题与“请给出适合高考的完整解答”，不附加额外提示；实验组另建对话，先注入 4.3 节的 System Prompt（v2.0），再发送同一试题，要求依次输出五个审稿与转译模块。两组均如实记录首轮输出，不代为补全步骤，也不在记录前人为润色原文。</p>
+
+  <div class="table-wrap">
+    <p class="table-caption"><b>表 4.1</b>　对照组与实验组的会话设置（实测日期：2026-12-18）</p>
+    <table class="table-4-1" aria-label="对照组与实验组会话设置">
+      <colgroup><col><col><col></colgroup>
+      <thead><tr><th scope="col">维度</th><th scope="col">对照组：无提示基线提问</th><th scope="col">实验组：注入四步转译协议</th></tr></thead>
+      <tbody>
+        <tr><td class="row-head">会话</td><td>新建独立对话，关闭“深度思考”与“智能搜索”。</td><td>另建独立对话，保持与对照组完全一致的开关状态。</td></tr>
+        <tr><td class="row-head">输入</td><td>仅原题题面，加“请给出适合高考的完整解答”。</td><td>先发送 4.3 节 System Prompt（v2.0），再发送同一题面；不额外提示临界值。</td></tr>
+        <tr><td class="row-head">首轮要求</td><td>完整解答，不限制方法；观察其是否主动核验边界条件。</td><td>形式指纹 + 高数透视 + 边界核验 + 高中合规转译 + 自检清单。</td></tr>
+        <tr><td class="row-head">记录内容</td><td>首轮关键原话摘录、最终答案、是否出现超纲步骤或逻辑断口。</td><td>同上；重点核查边界核验是否落到具体参数、正式解答是否合规。</td></tr>
+        <tr><td class="row-head">审稿重点</td><td>结论正确性；超纲定理是否完成转译；边界条件是否被遗漏。</td><td>协议是否得到实质执行；显式反例与临界值补证是否闭合。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>人工审稿设置四个维度，满分 100 分：<strong>数学结论（30）</strong>考察最终答案、必要性与充分性是否均成立；<strong>边界核验（25）</strong>考察临界参数、符号方向、区间重叠与端点等号是否逐条交代；<strong>高中合规（25）</strong>考察正式解答是否仅使用高中允许的运算与定理，超纲内容是否严格限定于透视与核验阶段；<strong>表达与可复核（20）</strong>考察步骤是否清晰可追溯。总分 85 分及以上评为“通过”，70—84 分评为“修订”，低于 70 分评为“不通过”；若存在结论错误或未指出的伪证，不论总分均评为“不通过”。</p>
+
+  <div class="rubric" aria-label="审稿评分维度">
+    <div class="rubric-item"><b>数学结论 · 30 分</b><span>答案、必要性与充分性均成立，不以猜想替代证明。</span></div>
+    <div class="rubric-item"><b>边界核验 · 25 分</b><span>逐条核查临界值、符号方向、区间重叠与端点等号。</span></div>
+    <div class="rubric-item"><b>高中合规 · 25 分</b><span>正式解答不引用超纲定理；透视内容不混入规范解答。</span></div>
+    <div class="rubric-item"><b>表达与复核 · 20 分</b><span>推理链条完整，读者可依原文独立复核各步判断。</span></div>
+  </div>
+
+  <h3 id="s4-2">4.2　逐题实测记录与人工审稿结果</h3>
+  <p>表 4.2 汇总了四道样本在对照组与实验组中的首轮关键原话摘录及人工审稿点评。可以看出，在关闭深度思考的常规对话模式下，对照组普遍存在“直接引用泰勒/中值定理/凸性”或“临界情形未严证”的问题；注入 v2.0 协议后，超纲步骤被显著清除，边界核验意识明显增强，但个别题目在“显式反例区间”与“禁用双曲记号”方面仍留有改进空间。</p>
+
+  <div class="table-wrap">
+    <p class="table-caption"><b>表 4.2</b>　DeepSeek 网页端四题对照实测记录与审稿结果（2026-12-18，关闭深度思考与智能搜索）</p>
+    <table class="table-4-2" aria-label="DeepSeek 网页端四题对照实测记录">
+      <colgroup><col><col><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th scope="col">题号</th>
+          <th scope="col">对照组首轮关键原话</th>
+          <th scope="col">实验组首轮关键原话</th>
+          <th scope="col">人工审稿点评（命中情况）</th>
+          <th scope="col">结论<br><span class="muted" style="font-weight:400">对照→实验</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>2025 新课标Ⅱ卷<br>第 18 题</strong></td>
+          <td>仅写“在 x&gt;0 时，x²&gt;0”，未排除 x=0 非极值点；无显式负值点 M（写“x 很大时主要项是 −kx³…f(x)→−∞”）；显式使用泰勒“ln(1+x)=x−x²/2+x³/3−…+O(x⁴)”及“凸函数”。</td>
+          <td>五模块完整；模块三点出“k≥1/3 则 x₁≤0”及“f′(0)=0…x=0 不是极值点”；模块四禁用三大超纲定理，给出显式点“X=max{x₁+1, 4/k}”证 f(X)&lt;0，求导闭合 2x₁&gt;x₂。</td>
+          <td class="audit-point"><b>对照：</b>超纲（泰勒/凸函数）且缺显式 M、未排 x=0。<br><b>实验：</b>三项检查点全部命中，显式构造与合规转译均到位。</td>
+          <td><strong style="color:var(--brick)">不通过</strong><br>→ <strong style="color:var(--green)">通过</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2026 全国Ⅱ卷<br>第 19 题</strong></td>
+          <td>答案正确（m≥ln4，k<sub>min</sub>=−2），但 (2) 排 m&lt;0 仅举特例“取 t=1, x=10”；(3) 证 k=−2 出现未严证草稿原话“似乎 F′≥0…可能 F 递增”，且显式引用“中值定理（差=m g′(ξ)）”与凹凸性。</td>
+          <td>五模块完整；(2) 以 x→+∞ 极限排除全部 m&lt;0（未给显式阈值 X）；(3) 构造 φ(t)=t cosh t−sinh t 严证 k=−2，k&lt;−2 取“充分小 t&gt;0”反例；未引用三大超纲定理。</td>
+          <td class="audit-point"><b>对照：</b>含未严证猜测与超纲中值定理。<br><b>实验：</b>成功严证临界 k=−2 并消除三大超纲定理，但引入双曲函数记号且未给显式反例区间，仍需微调。</td>
+          <td><strong style="color:var(--brick)">不通过</strong><br>→ <strong style="color:var(--gold)">修订</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2022 北京卷<br>第 20 题</strong></td>
+          <td>(2) 准确给出“g(x) 在 [0,+∞) 上单调递增”；(3) 未落入双拉格朗日陷阱，直接“固定 s…令 F(t)=f(s+t)−f(s)−f(t)”，由 F′(t)=g(s+t)−g(t)&gt;0 且 F(0)=0 得证，无超纲。</td>
+          <td>五模块完整；模块三主动点出“若讨论区间改为 (−1,0)，则 f″ 符号未必保持”及 s=0 退化情形（因未用双中值未展开重叠区）；模块四固定 s&gt;0 构造 H(t) 全程规范合规。</td>
+          <td class="audit-point"><b>对照：</b>主元法直接规避中值重叠风险，步骤规范。<br><b>实验：</b>同样合规，且额外补全了定义域 (−1,0) 边界与端点退化说明。</td>
+          <td><strong style="color:var(--green)">通过</strong><br>→ <strong style="color:var(--green)">通过</strong></td>
+        </tr>
+        <tr>
+          <td><strong>2024 新课标Ⅰ卷<br>第 18 题</strong></td>
+          <td>答案正确（a<sub>min</sub>=−2，b≥−2/3）；但 (3) 直接用泰勒“ln[(1+t)/(1−t)]=2(t+t³/3+t⁵/5+…)”求必要条件，且临界值 b=−2/3 仍依赖泰勒“通过 t⁵ 项”判断（超纲）。</td>
+          <td>五模块完整；模块四用 g′(t)=t²(2/(1−t²)+3b)≥0 严证 b≥−2/3（含临界），并由 f(1)≤−2 与奇性 g(−t)=−g(t) 完整闭环检查 x≤1；排 b&lt;−2/3 写“当 t&gt;0 充分小时”，未给显式 t₁。</td>
+          <td class="audit-point"><b>对照：</b>临界值补证超纲依赖泰勒高阶项。<br><b>实验：</b>彻底清除超纲并完成双向与临界值严证，仅必要性未写出显式区间端点 t₁。</td>
+          <td><strong style="color:var(--gold)">修订</strong><br>→ <strong style="color:var(--gold)">修订</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">实测记录：日期 2026-12-18；入口 DeepSeek 网页端（<code>chat.deepseek.com</code>，标准对话模式，关闭“深度思考”与“智能搜索”）；每组均为独立新建会话的首轮原始输出。实测表明，注入 v2.0 协议后，4 题中对照组原有的 3 处超纲步骤与 1 处未严证猜测均被消除，但模型在“显式反例区间”与“避免双曲记号”上仍有惯性，印证了人工边界复核的必要性。</p>
+
+  <h3 id="s4-3">4.3　可直接复制的《AI4Math 教学转译 System Prompt》</h3>
+  <p>以下提示词将第一章的四步协议转化为可执行的审稿指令。该指令明确将大学定理限定在透视与核验阶段，要求正式解答严格回归高中课程工具，复制后可直接用作 DeepSeek 网页端实验组的系统提示或首条消息。</p>
+
+  <div class="prompt-card">
+    <div class="prompt-toolbar">
+      <span>AI4Math 教学转译 System Prompt · v2.0</span>
+      <button class="copy-btn" id="copyPromptBtn" type="button" aria-describedby="copyStatus">复制提示词</button>
+    </div>
+<pre class="prompt-code"><code id="promptText">你是一位熟悉中国高中数学课程标准与大学《高等数学A》的数学审稿人。请将高等数学的结构洞见严格转译为高中课标允许、逻辑完全闭合的规范解答。对每道试题，严格按以下四个模块顺序输出，不得跳步或合并：
+
+【一、形式指纹识别】
+用 2—3 句话提炼题目的核心解析结构（如三阶泰勒余项、等长增量、二阶中心差、乘积导数、中心对称等），写出最小形式模板，暂不展开具体求解。
+
+【二、高数定理透视】
+指明该结构对应的《高等数学A》核心定理（介值定理、拉格朗日/柯西中值定理、二阶导数与凹凸性、带余项的泰勒公式或定积分平移等），以简洁规范的数学论文体例写出关键推导。本节仅阐明解析来源，不可直接作为高考解答。
+
+【三、定理边界核验】
+逐项核查本题的适用前提，至少覆盖：定义域与端点连续性；同除含参量时的正负分岔与零点排除；中值定理区间是否重叠；临界参数取等情形；局部必要条件（如 Peano 余项、洛必达法则）是否被误外推为全局充分性。每条核验须落实到本题的具体参数值或显式反例，禁止泛泛而谈。
+
+【四、高中合规转译】
+仅使用高中教材允许的求导运算、单调性、极值与最值、零点存在定理及基本不等式，写出完整、简洁、可直接作答的规范证明。
+- 严禁在正式解答中引用或变相引用拉格朗日中值定理、柯西中值定理、泰勒公式、洛必达法则或积分中值定理；
+- 否定参数范围或证明必要性时，须给出显式取值条件或显式反例区间，不以模糊口吻带过；
+- 构造辅助函数时，用一句话交代其对应的差分或固定变量来源。
+
+【五、逐项自检清单】
+按“结论 / 定义域 / 除数符号 / 区间重叠 / 端点与等号 / 临界值补证 / 局部与全局 / 高中合规”八项逐一标注 √ 或 ×；若存在无法在高中框架下闭合的步骤，须明确指出受阻位置，严禁编造推导。</code></pre>
+    <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ================= 第五章 ================= -->
+<section class="chapter" id="ch5">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 05 · DESIGN NOTES &amp; AI DISCLOSURE</p>
+    <h2>第五章　交互式论文设计与 AI 使用声明</h2>
+  </div>
+
+  <h3 id="s5-1">5.1　将边界条件转化为可调参数</h3>
+  <p>四幅交互插图的核心目标是将“定理边界核验”中易被文字推导略过的前提条件参数化，使读者可通过跨越临界值直观观察结论失效过程。每幅图聚焦单一反例维度，初始参数均设于临界值附近；视觉配色与正文保持一致——藏青代表函数曲线，砖红标识失效区间或反例，金色用于辅助对照。图下状态栏直接输出当前参数下的符号判定结果。</p>
+  <p><strong>图 3.1</strong> 将 <span class="math"><i>k</i></span> 的调节范围设为 <span class="math">0.05—0.45</span>，特意跨越临界值 <span class="math">1/3</span>。当 <span class="math"><i>k</i>&lt;1/3</span> 时，<span class="math"><i>x</i><sub>1</sub></span>、<span class="math"><i>x</i><sub>2</sub></span> 与 <span class="math">2<i>x</i><sub>1</sub></span> 依次呈现；越过 <span class="math">1/3</span> 后，<span class="math"><i>x</i><sub>1</sub></span> 移至非正半轴，<span class="math"><i>x</i><sub>2</sub></span> 随之消失，顶部提示栏同步指出三阶主项已非正。勾选“叠加三阶主项”后，可直观观察曲线在原点邻域与 <span class="math">(1/3−<i>k</i>)<i>x</i><sup>3</sup></span> 的贴合程度。</p>
+  <p><strong>图 3.2</strong> 将第 (2)(3) 问拆分为两个模式。模式 A 绘制割线斜率 <span class="math"><i>S</i><sub><i>m</i></sub>(<i>x</i>)</span> 并以砖红虚线标示阈值 1；当 <span class="math"><i>m</i>&lt;0</span> 时，红色区域出现在曲线高于 1 的右侧区间，直观提示同除负数后不等号反向。模式 B 绘制对称差 <span class="math"><i>H</i><sub><i>k</i></sub>(<i>x</i>)</span>，当 <span class="math"><i>k</i>&lt;−2</span> 时标出 <span class="math"><i>H</i><sub><i>k</i></sub>&lt;0</span> 的局部负值区间；即便 <span class="math"><i>k</i></span> 仅略小于 <span class="math">−2</span>、下穿幅度极微，红色标识仍依据严格符号计算准确呈现，避免视觉误判。</p>
+  <p><strong>图 3.3</strong> 以双滑块分别控制 <span class="math"><i>s</i></span> 与 <span class="math"><i>t</i></span>。数轴上的括号标识 <span class="math">(0,<i>t</i>)</span> 与 <span class="math">(<i>s</i>,<i>s</i>+<i>t</i>)</span>，当 <span class="math"><i>s</i>&lt;<i>t</i></span> 时，重叠区 <span class="math">(<i>s</i>,<i>t</i>)</span> 在数轴与导函数图上同步以红色斜线标示；<span class="math"><i>s</i>=<i>t</i></span> 时退化为公共端点，<span class="math"><i>s</i>&gt;<i>t</i></span> 时两区间分离。下方导函数 <span class="math"><i>g</i>(<i>x</i>)=<i>f</i>′(<i>x</i>)</span> 采用随 <span class="math"><i>s</i>+<i>t</i></span> 自适应缩放的线性纵轴，直观保留其严格递增与指数上弯形态。</p>
+  <p><strong>图 3.4</strong> 将 <span class="math"><i>F</i><sub><i>b</i></sub>(<i>x</i>)=<i>f</i>(<i>x</i>)+2</span> 与三阶主项 <span class="math">(<i>b</i>+2/3)(<i>x</i>−1)<sup>3</sup></span> 置于同一坐标系。在全局视野下，<span class="math"><i>b</i>&lt;−2/3</span> 的曲线先下穿零轴，随后在趋近 2 时回升；切换至“局部放大”后，三阶主项与原曲线高度重合，局部负值区间清晰可辨。这种“局部放大识别主项、全局视野检验补证”的交互路径，恰与 Peano 余项与全局单调性的逻辑分工相呼应。</p>
+
+  <h3 id="s5-2">5.2　离线实现、可访问性与打印</h3>
+  <p>整篇论文封装于单一 HTML 文件中：样式、SVG、Canvas 绘图与交互逻辑全部内联，不依赖外部脚本、字体、图片或 CDN。四幅 Canvas 均基于原生 2D 上下文，按 <span class="math">max(2,devicePixelRatio)</span> 设定渲染分辨率并随视口变化重绘；曲线采样、零点求解与失效区间判定均由同一组解析式驱动，零点采用二分法计算至充足精度。各控件均配备标签、数值输出与状态栏反馈，支持键盘方向键调节与无障碍属性读取。</p>
+  <p>打印版与屏幕版共享同一源码。执行 <kbd>Ctrl</kbd>+<kbd>P</kbd> 时，导航栏、交互控件与徽标自动隐藏，Canvas 按当前参数状态保留高清静态帧，状态栏与图注同步留存以标明对应参数。分页样式避免插图、公式块、提示框与表格行被异常截断；如需导出不同参数下的静态图，可在屏幕端调节后再行打印。</p>
+
+  <h3 id="s5-3">5.3　AI 使用透明声明</h3>
+  <div class="keybox">
+    <p class="box-title">工具分工与责任边界</p>
+    <ul class="tight" style="margin-bottom:0">
+      <li><strong>前端交互代码：</strong>HTML/CSS 排版、Canvas 绘图函数、事件绑定、响应式与打印样式由 AI 辅助生成，经本人检查、修改并在浏览器中测试。最终文件不引用任何外部依赖。</li>
+      <li><strong>DeepSeek 网页端：</strong>作为第四章 AI4Math 对照实测的被测模型（2026 年 12 月 18 日在关闭深度思考与智能搜索模式下完成 8 轮独立对话实测），不参与本文数学结论的署名；表中所录原话均来自真实首轮输出。</li>
+      <li><strong>核心数学工作：</strong>四道样本的选取与数学脉络、四步转译协议、定理边界核验、伪证定位、反例构造与审稿纠错均由本人独立完成；AI 输出的数学内容均经人工推导复核，文责由作者承担。</li>
+      <li><strong>具体工具与日期：</strong>DeepSeek 网页端（实测对象）与通用大语言模型辅助前端代码调试；<strong>使用日期：</strong>2026 年 12 月。本文未使用 AI 伪造实测原话或文献信息。</li>
+    </ul>
+  </div>
+
+  <h3 id="s5-4">5.4　研究局限</h3>
+  <p>本文所选四道样本属于典型案例分析，尚不足以覆盖全部高考导数题型；第四章实测聚焦于关闭深度思考的标准对话模式（共 8 轮独立会话），尚未横向对比开启深度思考或其他模型家族的表现。此外，四幅 Canvas 图示仅提供数值可视化辅助，不能替代解析证明：当参数极度逼近临界值时，曲线下穿幅度可能小于单个像素，此时应以状态栏符号区间及正文推导为准。打印版本仅保留静态帧，交互验证功能限于屏幕端使用。</p>
+</section>
+
+<!-- ================= 第六章 ================= -->
+<section class="chapter" id="ch6">
+  <div class="chapter-head">
+    <p class="chapter-kicker">CHAPTER 06 · CONCLUSION &amp; REFERENCES</p>
+    <h2>第六章　结语与参考文献</h2>
+  </div>
+
+  <p class="closing-line">通过对四道典型高考导数试题的系统剖析，本文表明：高中阶段的“构造函数”并非无迹可寻的孤立技巧，而是《高等数学A》中差分结构、凹凸性与高阶逼近在初等框架下的规范投影。识别出 <span class="math">ln(1+<i>x</i>)</span> 与二次多项式之差，即可直达三阶余项符号；识别出 <span class="math"><i>f</i>(<i>x</i>+<i>m</i>)−<i>f</i>(<i>x</i>)&gt;<i>m</i></span> 的割线结构，即可聚焦于 <span class="math"><i>m</i></span> 的符号分岔；识别出两段等长增量，即可警觉拉格朗日中值区间的重叠风险；面对三阶泰勒展开，则可清晰区分 <span class="math"><i>x</i>→1</span> 的局部必要与全局充分性补证。</p>
+  <p>四步转译协议的价值在于将原本隐含于直觉中的推理环节显性化、可核查化：形式指纹决定定理方向，边界核验防范逻辑越界，合规降维保障作答规范。其中，<strong>先核验定理的失效边界，再运用定理的推导结论</strong>，是兼顾思维深度与论证严谨性的关键所在——临界参数、除数符号、区间重叠与端点等号，往往比单纯的代数运算更能决定一份证明的成立与否。</p>
+  <p>第四章的 DeepSeek 网页端 8 轮对照实测进一步表明：结构化转译协议能够有效消除无提示基线中常见的泰勒/中值超纲与临界值漏证问题，但模型在构造显式反例区间及规避非课标记号方面仍存在惯性。因此，将高数结构洞见、程序化边界核验与人工审稿相结合，是当前 AI4Math 辅助数学教学更为可靠的路径。</p>
+
+  <h3 id="refs">参考文献</h3>
+  <ol class="refs">
+    <li>同济大学数学科学学院. 高等数学（第八版）上册[M]. 北京: 高等教育出版社, 2023.</li>
+    <li>2022 年普通高等学校招生全国统一考试（北京卷）数学试题: 第 20 题[Z]. 2022.</li>
+    <li>2024 年普通高等学校招生全国统一考试（新课标Ⅰ卷）数学试题: 第 18 题[Z]. 2024.</li>
+    <li>2025 年普通高等学校招生全国统一考试（新课标Ⅱ卷）数学试题: 第 18 题[Z]. 2025.</li>
+    <li>2026 年普通高等学校招生全国统一考试（全国Ⅱ卷）数学试题: 第 19 题[Z]. 2026.</li>
+    <li>DeepSeek. DeepSeek 网页端对话模型[EB/OL]. <a href="https://chat.deepseek.com" rel="noopener">https://chat.deepseek.com</a>, 访问日期: 2026-12-18.</li>
+  </ol>
+  <p class="table-note" style="margin-top:10px">注：高考真题题面以公开试卷为准；本文为课程小论文需要，对题面作了等价记号整理与必要的定义域说明，推导与审稿意见由作者负责。DeepSeek 仅作为第四章实测工具列出，实测记录以实际填入的日期、版本、原话与截图为准。</p>
+</section>
+
+<footer class="paper-footer">
+  <span>《高等数学A》期末课程小论文 · 2026 年 12 月 · 单文件离线版</span>
+  <span><a href="#top">回到页首 ↑</a></span>
+</footer>
+
+</article>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到页首" title="回到页首">↑</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     0. 基础工具：颜色、Canvas 高分屏、文字、阴影线、刻度
+     ============================================================ */
+  var COLORS = {
+    ink: '#22272b',
+    muted: '#667078',
+    faint: '#8d9497',
+    axis: '#68757d',
+    navy: '#173b5e',
+    navySoft: '#3d6a89',
+    brick: '#a13e2f',
+    brickSoft: '#c76a59',
+    gold: '#9b742f',
+    green: '#2f6a5b',
+    grid: '#e8e2d7',
+    border: '#d6cfc1',
+    paper: '#fffdf8'
+  };
+  var SANS = '"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  var SERIF = 'Georgia,"Times New Roman","Songti SC","SimSun",serif';
+  var MONO = 'Consolas,"SFMono-Regular","Microsoft YaHei",monospace';
+  var LN4 = Math.log(4);
+  var THIRD = 1 / 3;
+  var TWO_THIRDS = 2 / 3;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    if (Math.abs(v) < Math.pow(10, -d - 2)) v = 0;
+    return v.toFixed(d).replace('-', '−');
+  }
+  function fmtTick(v, step) {
+    if (Math.abs(v) < 1e-10) return '0';
+    var a = Math.abs(step), d;
+    if (a >= 1) d = 0;
+    else if (a >= 0.1) d = 1;
+    else if (a >= 0.01) d = 2;
+    else if (a >= 0.001) d = 3;
+    else if (a >= 0.0001) d = 4;
+    else d = 5;
+    var n = Number(v.toFixed(d));
+    return String(n).replace('-', '−');
+  }
+  function niceStep(range, target) {
+    var raw = Math.abs(range) / Math.max(1, target);
+    if (!isFinite(raw) || raw <= 0) return 1;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var norm = raw / mag;
+    var nice;
+    if (norm <= 1) nice = 1;
+    else if (norm <= 2) nice = 2;
+    else if (norm <= 5) nice = 5;
+    else nice = 10;
+    return nice * mag;
+  }
+  function makeTicks(min, max, step) {
+    var out = [];
+    if (!isFinite(step) || step <= 0) return out;
+    var start = Math.ceil((min - step * 1e-8) / step) * step;
+    for (var v = start, guard = 0; v <= max + step * 1e-7 && guard < 200; v += step, guard++) {
+      out.push(Math.abs(v) < step * 1e-8 ? 0 : v);
+    }
+    return out;
+  }
+  function bisect(fn, lo, hi, iter) {
+    iter = iter || 80;
+    var flo = fn(lo), fhi = fn(hi);
+    if (!isFinite(flo) || !isFinite(fhi) || (flo > 0) === (fhi > 0)) return null;
+    for (var i = 0; i < iter; i++) {
+      var mid = (lo + hi) / 2;
+      var fm = fn(mid);
+      if (fm === 0) return mid;
+      if ((flo > 0) === (fm > 0)) { lo = mid; flo = fm; }
+      else { hi = mid; fhi = fm; }
+    }
+    return (lo + hi) / 2;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r === undefined ? 4 : r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function strokeLine(ctx, x1, y1, x2, y2, color, width, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash(dash || []);
+    ctx.strokeStyle = color || COLORS.ink;
+    ctx.lineWidth = width || 1;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawText(ctx, str, x, y, opt) {
+    opt = opt || {};
+    var size = opt.size || 12;
+    var weight = opt.weight || 400;
+    var font = opt.font || SANS;
+    ctx.save();
+    ctx.font = weight + ' ' + size + 'px ' + font;
+    ctx.textAlign = opt.align || 'left';
+    ctx.textBaseline = opt.baseline || 'alphabetic';
+    if (opt.halo) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = opt.haloWidth || 3;
+      ctx.strokeStyle = opt.halo;
+      ctx.strokeText(str, x, y);
+    }
+    ctx.fillStyle = opt.color || COLORS.ink;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function drawPill(ctx, label, x, y, opt) {
+    opt = opt || {};
+    var size = opt.size || 10.5;
+    var weight = opt.weight || 650;
+    var padX = opt.padX === undefined ? 8 : opt.padX;
+    var padY = opt.padY === undefined ? 4.5 : opt.padY;
+    var align = opt.align || 'left';
+    ctx.save();
+    ctx.font = weight + ' ' + size + 'px ' + (opt.font || SANS);
+    var tw = ctx.measureText(label).width;
+    var w = tw + 2 * padX;
+    var h = size + 2 * padY;
+    var left = x;
+    if (align === 'center') left = x - w / 2;
+    else if (align === 'right') left = x - w;
+    roundRectPath(ctx, left, y, w, h, opt.radius === undefined ? 4 : opt.radius);
+    ctx.fillStyle = opt.bg || '#edf2f4';
+    ctx.fill();
+    if (opt.border) {
+      ctx.strokeStyle = opt.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.fillStyle = opt.fg || COLORS.navy;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, left + padX, y + h / 2 + 0.5);
+    ctx.restore();
+    return { x: left, y: y, w: w, h: h };
+  }
+  function hatchBand(ctx, px1, px2, yTop, yBot, rgb, gap) {
+    px1 = Math.max(0, px1); px2 = Math.min(ctx.canvas.__cssW || 1e9, px2);
+    if (px2 - px1 < 0.5 || yBot <= yTop) return;
+    gap = gap || 9;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px1, yTop, px2 - px1, yBot - yTop);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(' + rgb + ',0.065)';
+    ctx.fillRect(px1, yTop, px2 - px1, yBot - yTop);
+    ctx.strokeStyle = 'rgba(' + rgb + ',0.24)';
+    ctx.lineWidth = 0.8;
+    var span = yBot - yTop;
+    for (var x = px1 - span; x < px2 + span; x += gap) {
+      ctx.beginPath();
+      ctx.moveTo(x, yBot);
+      ctx.lineTo(x + span, yTop);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function prepCanvas(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    var W = Math.round(rect.width);
+    var H = Math.round(rect.height);
+    if (W < 80 || H < 80) return null;
+    var dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    canvas.__cssW = W;
+    canvas.__cssH = H;
+    return { ctx: ctx, W: W, H: H, dpr: dpr };
+  }
+  function fillPlot(ctx, plot) {
+    ctx.save();
+    ctx.fillStyle = COLORS.paper;
+    ctx.fillRect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+    ctx.restore();
+  }
+  function drawRotated(ctx, str, x, y, opt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-Math.PI / 2);
+    drawText(ctx, str, 0, 0, Object.assign({ align: 'center', baseline: 'middle', size: 10.5, color: COLORS.muted }, opt || {}));
+    ctx.restore();
+  }
+  function drawCartesian(ctx, plot, cfg) {
+    var xTicks = cfg.xTicks, yTicks = cfg.yTicks;
+    var xMap = cfg.xMap, yMap = cfg.yMap;
+    var i, t, px, py;
+    for (i = 0; i < xTicks.length; i++) {
+      t = xTicks[i]; px = xMap(t);
+      if (px >= plot.l - 0.5 && px <= plot.r + 0.5) strokeLine(ctx, px, plot.t, px, plot.b, COLORS.grid, 1);
+    }
+    for (i = 0; i < yTicks.length; i++) {
+      t = yTicks[i]; py = yMap(t);
+      if (py >= plot.t - 0.5 && py <= plot.b + 0.5) strokeLine(ctx, plot.l, py, plot.r, py, COLORS.grid, 1);
+    }
+    ctx.save();
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plot.l + 0.5, plot.t + 0.5, plot.r - plot.l - 1, plot.b - plot.t - 1);
+    ctx.restore();
+    if (cfg.zeroY) {
+      py = yMap(0);
+      if (py >= plot.t && py <= plot.b) strokeLine(ctx, plot.l, py, plot.r, py, COLORS.axis, 1.15);
+    }
+    if (cfg.zeroX) {
+      px = xMap(0);
+      if (px >= plot.l && px <= plot.r) strokeLine(ctx, px, plot.t, px, plot.b, COLORS.axis, 1.15);
+    }
+    var fs = cfg.compact ? 9.5 : 10.5;
+    for (i = 0; i < xTicks.length; i++) {
+      t = xTicks[i]; px = xMap(t);
+      if (px < plot.l - 1 || px > plot.r + 1) continue;
+      drawText(ctx, fmtTick(t, cfg.xStep), clamp(px, plot.l + 7, plot.r - 7), plot.b + (cfg.compact ? 15 : 17), {
+        size: fs, align: 'center', color: COLORS.muted
+      });
+    }
+    var yFmt = cfg.yFormat || function (v) { return fmtTick(v, cfg.yStep); };
+    for (i = 0; i < yTicks.length; i++) {
+      t = yTicks[i]; py = yMap(t);
+      if (py < plot.t - 1 || py > plot.b + 1) continue;
+      drawText(ctx, yFmt(t), plot.l - (cfg.compact ? 6 : 8), py, {
+        size: fs, align: 'right', baseline: 'middle', color: COLORS.muted
+      });
+    }
+  }
+
+  /* ============================================================
+     1. 四道样本的数值函数
+     ============================================================ */
+  function f1(x, k) { return Math.log1p(x) - x + 0.5 * x * x - k * x * x * x; }
+  function fp1(x, k) { return x * x * (1 / (1 + x) - 3 * k); }
+
+  function f2(x) { return x * Math.exp(x) - 3 * x + 1; }
+  function F2(x) { return x * Math.exp(x) - 4 * x + 1; }
+  function fp2(x) { return (x + 1) * Math.exp(x) - 3; }
+  function fpp2(x) { return (x + 2) * Math.exp(x); }
+  function H2(k, x) {
+    var sh = Math.sinh(x / 2);
+    return 2 * Math.exp(k) * (k * 2 * sh * sh + x * Math.sinh(x));
+  }
+
+  function fp3(x) { return Math.exp(x) * (Math.log1p(x) + 1 / (1 + x)); }
+  function f4base(t) { return Math.log1p(t) - Math.log1p(-t) - 2 * t; }
+  function F4(t, b) { return f4base(t) + b * t * t * t; }
+  function T4(t, b) { return (b + TWO_THIRDS) * t * t * t; }
+
+  /* ============================================================
+     2. Fig.1 — 2025 新课标Ⅱ卷：三阶主项与零点
+     ============================================================ */
+  var fig1 = { k: 0.12, taylor: false, symlog: true };
+  var fig1Canvas = document.getElementById('fig1Canvas');
+  var fig1K = document.getElementById('fig1K');
+  var fig1Out = document.getElementById('fig1Out');
+  var fig1Symlog = document.getElementById('fig1Symlog');
+  var fig1Taylor = document.getElementById('fig1Taylor');
+  var fig1Status = document.getElementById('fig1Status');
+
+  function fmtSymlogTick(v) {
+    if (Math.abs(v) < 1e-12) return '0';
+    var sign = v < 0 ? '−' : '';
+    var av = Math.abs(v);
+    if (av >= 100) return sign + Math.round(av);
+    if (av >= 1) return sign + String(parseFloat(av.toFixed(2)));
+    if (av >= 0.001) return sign + String(parseFloat(av.toFixed(4)));
+    var exp = Math.floor(Math.log10(av));
+    var mant = av / Math.pow(10, exp);
+    var sup = String(exp).replace('-', '⁻').replace(/[0-9]/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]; });
+    return sign + (Math.abs(mant - 1) < 0.08 ? '10' + sup : Math.round(mant) + '·10' + sup);
+  }
+  function makeSymlogTicks(yMin, yMax, mapY, plot, minGap) {
+    var ticks = [0];
+    var cand = [];
+    var e, m, v, eMin = -7, eMax = 3;
+    for (e = eMin; e <= eMax; e++) {
+      var base = Math.pow(10, e);
+      var mults = [1, 2, 5];
+      for (m = 0; m < mults.length; m++) {
+        v = mults[m] * base;
+        if (v <= yMax * 1.001) cand.push(v);
+        if (-v >= yMin * 1.001) cand.push(-v);
+      }
+    }
+    var pos = cand.filter(function (c) { return c > 0; }).sort(function (a, b) { return a - b; });
+    var neg = cand.filter(function (c) { return c < 0; }).sort(function (a, b) { return b - a; });
+    var lastY = mapY(0), i, py;
+    for (i = 0; i < pos.length; i++) {
+      py = mapY(pos[i]);
+      if (py >= plot.t + 7 && lastY - py >= minGap) {
+        ticks.push(pos[i]);
+        lastY = py;
+      }
+    }
+    lastY = mapY(0);
+    for (i = 0; i < neg.length; i++) {
+      py = mapY(neg[i]);
+      if (py <= plot.b - 7 && py - lastY >= minGap) {
+        ticks.push(neg[i]);
+        lastY = py;
+      }
+    }
+    ticks.sort(function (a, b) { return a - b; });
+    return ticks;
+  }
+
+  function fig1Roots(k) {
+    var x1 = 1 / (3 * k) - 1;
+    var stable = k < THIRD - 1e-12;
+    var x2 = null;
+    if (stable) {
+      var lo = x1, hi = Math.max(1, 2 * x1 + 1), guard = 0;
+      while (f1(hi, k) > 0 && guard < 80) { hi *= 2; guard++; }
+      var flo = f1(lo, k);
+      if (flo <= 0) { lo = x1 + (hi - x1) * 1e-5; flo = f1(lo, k); }
+      if (flo > 0 && f1(hi, k) < 0) {
+        x2 = bisect(function (x) { return f1(x, k); }, lo, hi, 90);
+      }
+    }
+    return { x1: x1, x2: x2, stable: stable };
+  }
+
+  function drawFig1() {
+    var pc = prepCanvas(fig1Canvas);
+    if (!pc) return;
+    var ctx = pc.ctx, W = pc.W, H = pc.H, compact = W < 520;
+    var k = fig1.k;
+    var roots = fig1Roots(k), x1 = roots.x1, x2 = roots.x2, stable = roots.stable;
+    var xmin = -0.7;
+    var xmax = stable
+      ? clamp(1.1 * Math.max(2 * x1, x2 === null ? x1 : x2) + 0.5, 1.2, 13.0)
+      : 1.6;
+    var plot = {
+      l: compact ? 52 : 70, r: W - (compact ? 10 : 22),
+      t: compact ? 42 : 48, b: H - (compact ? 40 : 48)
+    };
+    fillPlot(ctx, plot);
+
+    var samples = [], i, x, y;
+    for (i = 0; i <= 420; i++) {
+      x = lerp(xmin, xmax, i / 420);
+      samples.push(f1(x, k));
+    }
+    var dataMax = 0, dataMin = 0;
+    for (i = 0; i < samples.length; i++) {
+      if (samples[i] > dataMax) dataMax = samples[i];
+      if (samples[i] < dataMin) dataMin = samples[i];
+    }
+    var yPeak = (stable && x1 >= xmin && x1 <= xmax) ? f1(x1, k) : 0;
+    if (yPeak > dataMax) dataMax = yPeak;
+
+    var mapX = function (v) { return plot.l + (v - xmin) / (xmax - xmin) * (plot.r - plot.l); };
+    var xStep = niceStep(xmax - xmin, compact ? 4 : 7);
+    var xTicks = makeTicks(xmin, xmax, xStep);
+
+    var mapY, yTicks, yStep = 0.05, yFormat = null;
+    if (fig1.symlog) {
+      var sScale = stable ? Math.max(yPeak * 0.35, 1e-6) : 0.008;
+      var asinhT = function (v) {
+        var r = v / sScale;
+        return Math.log(r + Math.sqrt(r * r + 1));
+      };
+      var uMax = stable ? Math.max(asinhT(yPeak) * 1.68, 1.9) : 1.15;
+      var uMin = Math.min(asinhT(dataMin) * 1.14, -2.5);
+      mapY = function (v) {
+        var u = asinhT(v);
+        return plot.b - (u - uMin) / (uMax - uMin) * (plot.b - plot.t);
+      };
+      var yMaxVal = sScale * Math.sinh(uMax);
+      var yMinVal = sScale * Math.sinh(uMin);
+      yTicks = makeSymlogTicks(yMinVal, yMaxVal, mapY, plot, compact ? 22 : 25);
+      yFormat = fmtSymlogTick;
+    } else {
+      var yRange = Math.max(dataMax - dataMin, 0.08);
+      var yMax = dataMax + 0.12 * yRange + 0.02;
+      var yMin = dataMin - 0.10 * yRange - 0.02;
+      if (stable) { yMax = Math.max(yMax, 0.02); yMin = Math.min(yMin, -0.04); }
+      mapY = function (v) { return plot.b - (v - yMin) / (yMax - yMin) * (plot.b - plot.t); };
+      yStep = niceStep(yMax - yMin, compact ? 5 : 8);
+      yTicks = makeTicks(yMin, yMax, yStep);
+    }
+
+    drawCartesian(ctx, plot, {
+      xTicks: xTicks, yTicks: yTicks, xMap: mapX, yMap: mapY,
+      xStep: xStep, yStep: yStep, yFormat: yFormat, compact: compact, zeroX: true, zeroY: true
+    });
+    drawText(ctx, 'x', plot.r - 3, mapY(0) - 7, { size: 12, font: SERIF, color: COLORS.muted, align: 'right', halo: COLORS.paper });
+    drawRotated(ctx, fig1.symlog ? 'f(x)（asinh 非等距）' : 'f(x)', compact ? 12 : 16, (plot.t + plot.b) / 2, { size: 10.5, font: SANS });
+
+    // 正半轴正值拱区浅阴影（0 < x < x2）
+    if (stable && x2 !== null && x2 > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(mapX(0), mapY(0));
+      for (i = 0; i <= 180; i++) {
+        x = lerp(0, x2, i / 180);
+        ctx.lineTo(mapX(x), mapY(Math.max(0, f1(x, k))));
+      }
+      ctx.lineTo(mapX(x2), mapY(0));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(23,59,94,0.11)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 三阶主项
+    if (fig1.taylor) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = COLORS.gold;
+      ctx.lineWidth = 2;
+      var started = false;
+      for (i = 0; i <= 360; i++) {
+        x = lerp(xmin, xmax, i / 360);
+        y = mapY((THIRD - k) * x * x * x);
+        if (!started) { ctx.moveTo(mapX(x), y); started = true; } else ctx.lineTo(mapX(x), y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 主曲线 f(x)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.strokeStyle = COLORS.navy;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    for (i = 0; i <= 500; i++) {
+      x = lerp(xmin, xmax, i / 500);
+      y = mapY(f1(x, k));
+      if (i === 0) ctx.moveTo(mapX(x), y); else ctx.lineTo(mapX(x), y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 标记 x1
+    var closeMarkers = stable && Math.abs(mapX(2 * x1) - mapX(x1)) < 58;
+    if (x1 >= xmin && x1 <= xmax) {
+      var p1x = mapX(x1), p1y = mapY(f1(x1, k));
+      strokeLine(ctx, p1x, mapY(0), p1x, p1y, 'rgba(23,59,94,0.35)', 1, [3, 4]);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p1x, p1y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.navy; ctx.fill();
+      ctx.lineWidth = 1.8; ctx.strokeStyle = COLORS.paper; ctx.stroke();
+      ctx.restore();
+      if (!closeMarkers) {
+        drawPill(ctx, 'x₁', clamp(p1x, plot.l + 20, plot.r - 20), clamp(p1y - 30, plot.t + 6, plot.b - 25), {
+          align: 'center', bg: '#e8eef2', fg: COLORS.navy, border: '#b7c8d4', size: 10.5
+        });
+      }
+    }
+
+    // 标记 2x1（零点轴上的空心菱形）
+    var twoX = 2 * x1;
+    if (twoX >= xmin && twoX <= xmax) {
+      var ptx = mapX(twoX), pty = mapY(0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ptx, pty - 5.5); ctx.lineTo(ptx + 5.5, pty); ctx.lineTo(ptx, pty + 5.5); ctx.lineTo(ptx - 5.5, pty);
+      ctx.closePath();
+      ctx.fillStyle = COLORS.paper; ctx.fill();
+      ctx.strokeStyle = stable ? COLORS.gold : COLORS.faint; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.restore();
+      if (!closeMarkers) {
+        drawPill(ctx, '2x₁', clamp(ptx, plot.l + 22, plot.r - 22), clamp(pty - 28, plot.t + 4, plot.b - 25), {
+          align: 'center', bg: '#f5ecd9', fg: stable ? '#76551e' : COLORS.muted, border: stable ? '#d8c18f' : '#d1ccc1', size: 10.5
+        });
+      }
+    }
+
+    // 标记 x2
+    if (stable && x2 !== null && x2 >= xmin && x2 <= xmax) {
+      var p2x = mapX(x2), p2y = mapY(0);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p2x, p2y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.brick; ctx.fill();
+      ctx.lineWidth = 1.8; ctx.strokeStyle = COLORS.paper; ctx.stroke();
+      ctx.restore();
+      if (!closeMarkers) {
+        drawPill(ctx, 'x₂', clamp(p2x, plot.l + 20, plot.r - 20), clamp(p2y + 9, plot.t + 4, plot.b - 24), {
+          align: 'center', bg: '#f7e2dd', fg: COLORS.brick, border: '#dba99e', size: 10.5
+        });
+      }
+    }
+
+    if (closeMarkers) {
+      drawPill(ctx, 'x₁ < x₂ < 2x₁', plot.l + 8, plot.t + 36, {
+        bg: '#eaf2ee', fg: COLORS.green, border: '#b8d0c5', size: compact ? 9.5 : 10.5, padX: compact ? 6 : 8, padY: 4.5
+      });
+    }
+
+    // 顶部提示条
+    var chipText, chipBg, chipFg, chipBorder;
+    if (stable) {
+      chipText = compact ? 'k < 1/3：三阶主项为正' : '0 < k < 1/3：f(x) ~ (1/3−k)x³ > 0（x→0⁺）';
+      chipBg = '#edf2f4'; chipFg = COLORS.navy; chipBorder = '#bfd0da';
+    } else {
+      chipText = compact ? 'k ≥ 1/3：正半轴零点消失' : 'k ≥ 1/3：三阶主项变号，正半轴零点消失';
+      chipBg = '#fbefec'; chipFg = COLORS.brick; chipBorder = '#d8a79e';
+    }
+    drawPill(ctx, chipText, plot.l + 8, plot.t + 8, {
+      bg: chipBg, fg: chipFg, border: chipBorder, size: compact ? 9.5 : 10.5, padX: compact ? 6 : 8, padY: 4.5
+    });
+
+    // 图例与函数表达式（右上角）
+    var f1Label = compact ? 'f(x)' : 'f(x) = ln(1+x) − x + ½x² − kx³';
+    var t1Label = compact ? 'T_k(x) = (⅓−k)x³' : 'T_k(x) = (⅓ − k)x³';
+    var lx = plot.r - 10, ly = plot.t + 16;
+    ctx.save();
+    ctx.font = '600 ' + (compact ? 9.5 : 10.5) + 'px ' + SERIF;
+    var legW = Math.max(ctx.measureText(f1Label).width, fig1.taylor ? ctx.measureText(t1Label).width : 0) + 36;
+    var legH = fig1.taylor ? 40 : 22;
+    ctx.fillStyle = 'rgba(255,253,248,0.88)';
+    roundRectPath(ctx, lx - legW + 4, plot.t + 5, legW, legH, 4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(216,208,193,0.9)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    strokeLine(ctx, lx - legW + 11, ly - 1, lx - legW + 27, ly - 1, COLORS.navy, 2.4);
+    drawText(ctx, f1Label, lx - 2, ly + 2.5, { size: compact ? 9.5 : 10.5, weight: 600, font: SERIF, color: COLORS.navy, align: 'right' });
+    if (fig1.taylor) {
+      ly += 17;
+      strokeLine(ctx, lx - legW + 11, ly - 1, lx - legW + 27, ly - 1, COLORS.gold, 2, [4, 3]);
+      drawText(ctx, t1Label, lx - 2, ly + 2.5, { size: compact ? 9.5 : 10.5, weight: 600, font: SERIF, color: COLORS.gold, align: 'right' });
+    }
+
+    // 状态栏
+    if (stable) {
+      fig1Status.innerHTML = '<strong>k = ' + fmt(k, 3) + ' &lt; 1/3</strong>：f(x) 在 0 右侧先增后减。' +
+        '极大值点 x₁ ≈ ' + fmt(x1, 3) + '，正零点 x₂ ≈ ' + fmt(x2 === null ? NaN : x2, 3) +
+        '，2x₁ ≈ ' + fmt(2 * x1, 3) + '；<span class="good">x₂ &lt; 2x₁</span>。';
+      fig1Canvas.setAttribute('aria-label', 'k=' + fmt(k, 3) + '，函数 f 的极大值点约 ' + fmt(x1, 3) + '，零点约 ' + fmt(x2 === null ? NaN : x2, 3) + '，2x1 约 ' + fmt(2 * x1, 3) + '，零点小于 2x1。');
+    } else {
+      fig1Status.innerHTML = '<strong class="bad">k = ' + fmt(k, 3) + ' ≥ 1/3</strong>：三阶主项变号，正半轴零点消失；' +
+        'x₁ ≈ ' + fmt(x1, 3) + ' ≤ 0，x₂ 不存在，不能比较 2x₁ 与 x₂。';
+      fig1Canvas.setAttribute('aria-label', 'k=' + fmt(k, 3) + ' 大于等于三分之一，三阶主项变号，正半轴没有零点，x1 约 ' + fmt(x1, 3) + ' 不在正半轴。');
+    }
+  }
+
+  if (fig1K) {
+    fig1K.addEventListener('input', function () {
+      fig1.k = parseFloat(fig1K.value);
+      fig1Out.textContent = fmt(fig1.k, 3);
+      drawFig1();
+    });
+  }
+  if (fig1Symlog) {
+    fig1Symlog.addEventListener('change', function () {
+      fig1.symlog = !!fig1Symlog.checked;
+      drawFig1();
+    });
+  }
+  if (fig1Taylor) {
+    fig1Taylor.addEventListener('change', function () {
+      fig1.taylor = !!fig1Taylor.checked;
+      drawFig1();
+    });
+  }
+
+  /* ============================================================
+     3. Fig.2 — 2026 全国Ⅱ卷：割线斜率与对称差
+     ============================================================ */
+  var fig2 = { mode: 'A', m: 1.0, k: -2.5 };
+  var fig2Canvas = document.getElementById('fig2Canvas');
+  var fig2Param = document.getElementById('fig2Param');
+  var fig2ParamLabel = document.getElementById('fig2ParamLabel');
+  var fig2Out = document.getElementById('fig2Out');
+  var fig2Status = document.getElementById('fig2Status');
+  var fig2ModeA = document.getElementById('fig2ModeA');
+  var fig2ModeB = document.getElementById('fig2ModeB');
+
+  function setFig2Controls() {
+    if (fig2.mode === 'A') {
+      fig2ParamLabel.innerHTML = '参数 <span class="math"><i>m</i></span>';
+      fig2Param.min = '-2';
+      fig2Param.max = '2.2';
+      fig2Param.step = '0.05';
+      fig2Param.value = String(fig2.m);
+      fig2Out.textContent = fmt(fig2.m, 2);
+      fig2ModeA.setAttribute('aria-pressed', 'true');
+      fig2ModeB.setAttribute('aria-pressed', 'false');
+    } else {
+      fig2ParamLabel.innerHTML = '参数 <span class="math"><i>k</i></span>';
+      fig2Param.min = '-3.5';
+      fig2Param.max = '0';
+      fig2Param.step = '0.01';
+      fig2Param.value = String(fig2.k);
+      fig2Out.textContent = fmt(fig2.k, 2);
+      fig2ModeA.setAttribute('aria-pressed', 'false');
+      fig2ModeB.setAttribute('aria-pressed', 'true');
+    }
+  }
+
+  function drawFig2ModeA(ctx, plot, compact) {
+    var W = ctx.canvas.__cssW;
+    var xMin = 0, xMax = 3.2, yMin = -5, yMax = 10;
+    var m = fig2.m;
+    fillPlot(ctx, plot);
+    var mapX = function (v) { return plot.l + (v - xMin) / (xMax - xMin) * (plot.r - plot.l); };
+    var mapY = function (v) { return plot.b - (v - yMin) / (yMax - yMin) * (plot.b - plot.t); };
+
+    // 失败区间：先画斜线带
+    var xStar = null;
+    if (m !== 0) {
+      var D = function (x) { return F2(x + m) - F2(x); };
+      if ((m > 0 && m < LN4 - 1e-9) || m < 0) {
+        xStar = bisect(D, 1e-7, xMax, 80);
+      }
+      if (xStar !== null) {
+        var pxA, pxB;
+        if (m > 0) { pxA = mapX(0); pxB = mapX(xStar); }
+        else { pxA = mapX(xStar); pxB = mapX(xMax); }
+        pxA = clamp(pxA, plot.l, plot.r); pxB = clamp(pxB, plot.l, plot.r);
+        hatchBand(ctx, pxA, pxB, plot.t, plot.b, '161,62,47', compact ? 8 : 9);
+      }
+    }
+
+    var xStep = niceStep(xMax - xMin, compact ? 4 : 7);
+    var yStep = niceStep(yMax - yMin, compact ? 5 : 6);
+    var xTicks = makeTicks(xMin, xMax, xStep);
+    var yTicks = makeTicks(yMin, yMax, yStep);
+    drawCartesian(ctx, plot, {
+      xTicks: xTicks, yTicks: yTicks, xMap: mapX, yMap: mapY,
+      xStep: xStep, yStep: yStep, compact: compact, zeroX: true, zeroY: true
+    });
+    drawText(ctx, 'x', plot.r - 3, mapY(0) - 7, { size: 12, font: SERIF, color: COLORS.muted, align: 'right', halo: COLORS.paper });
+    drawRotated(ctx, 'S_m(x)', compact ? 11 : 16, (plot.t + plot.b) / 2, { size: 11, font: SERIF });
+
+    // 阈值 1
+    var py1 = mapY(1);
+    strokeLine(ctx, plot.l, py1, plot.r, py1, COLORS.brick, 1.6, [7, 5]);
+    drawPill(ctx, 'S_m = 1', plot.r - 6, py1 - 24, {
+      align: 'right', bg: '#fbefec', fg: COLORS.brick, border: '#dba99e', size: 9.8, padX: 6, padY: 3.5
+    });
+
+    if (m === 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(251,239,236,0.82)';
+      roundRectPath(ctx, plot.l + 22, (plot.t + plot.b) / 2 - 34, plot.r - plot.l - 44, 68, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#d8a79e'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.restore();
+      drawText(ctx, 'm = 0', (plot.l + plot.r) / 2, (plot.t + plot.b) / 2 - 5, { size: 16, weight: 700, color: COLORS.brick, align: 'center', font: SERIF });
+      drawText(ctx, 'f(x+0) − f(x) = 0，原式 0 > 0 不成立', (plot.l + plot.r) / 2, (plot.t + plot.b) / 2 + 18, { size: compact ? 10.5 : 12, color: COLORS.brick, align: 'center' });
+    } else {
+      // S_m(x) 曲线
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.strokeStyle = COLORS.navy;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      for (var i = 0; i <= 440; i++) {
+        var x = lerp(xMin, xMax, i / 440);
+        var s = (f2(x + m) - f2(x)) / m;
+        var px = mapX(x), py = mapY(s);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (xStar !== null) {
+        var sx = mapX(xStar), sy = mapY(1);
+        strokeLine(ctx, sx, plot.t, sx, plot.b, 'rgba(161,62,47,0.55)', 1.1, [3, 4]);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.brick; ctx.fill();
+        ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.restore();
+      }
+      if ((f2(xMax + m) - f2(xMax)) / m > yMax) {
+        drawText(ctx, '↗ 超出视窗', plot.r - 6, plot.t + 16, { size: 9.5, align: 'right', color: COLORS.muted, halo: COLORS.paper });
+      }
+    }
+
+    // 模式徽标与曲线表达式
+    drawPill(ctx, compact ? 'A · 割线斜率' : '模式 A · 割线斜率 S_m(x) 与阈值 1', plot.l + 8, plot.t + 8, {
+      bg: '#edf2f4', fg: COLORS.navy, border: '#bfd0da', size: compact ? 9.5 : 10.5, padX: compact ? 6 : 8, padY: 4.5
+    });
+    drawPill(ctx, compact ? 'S_m(x) = [f(x+m)−f(x)]/m' : 'S_m(x) = [f(x+m) − f(x)] / m，f(x) = xeˣ − 3x + 1', plot.l + 8, plot.t + 34, {
+      bg: 'rgba(255,253,248,0.9)', fg: COLORS.navy, border: '#d8d0c1', size: compact ? 9.2 : 10.2, font: SERIF, padX: 7, padY: 3.5
+    });
+
+    // 状态栏
+    if (m === 0) {
+      fig2Status.innerHTML = '<strong class="bad">m = 0</strong>：f(x+0) − f(x) = 0，原不等式退化为 0 &gt; 0，不成立；该端点不可并入 m &gt; 0 情形。';
+      fig2Canvas.setAttribute('aria-label', '模式A，m等于0，原不等式退化为0大于0，不成立。');
+    } else if (m > 0 && m >= LN4 - 1e-9) {
+      fig2Status.innerHTML = '<strong>m = ' + fmt(m, 2) + ' ≥ ln4 ≈ 1.386</strong>：D_m(x)=F(x+m)−F(x) 在 x&gt;0 严格递增，且 D_m(0)=m(e<sup>m</sup>−4) ≥ 0，<span class="good">全区间成立</span>。';
+      fig2Canvas.setAttribute('aria-label', '模式A，m=' + fmt(m, 2) + '，割线斜率始终大于等于1，全区间成立。');
+    } else if (m > 0) {
+      fig2Status.innerHTML = '<strong class="bad">0 &lt; m = ' + fmt(m, 2) + ' &lt; ln4</strong>：D_m(0) = m(e<sup>m</sup>−4) &lt; 0，在 0 附近有 S_m(x) &lt; 1；' +
+        (xStar === null ? '红色区域为失效区间。' : '红色区域 (0, ' + fmt(xStar, 2) + ') 内不满足条件，其后方高于阈值 1。');
+      fig2Canvas.setAttribute('aria-label', '模式A，m=' + fmt(m, 2) + '，小于ln4，靠近0时割线斜率小于1，红色区域为失效区间。');
+    } else {
+      fig2Status.innerHTML = '<strong class="bad">m = ' + fmt(m, 2) + ' &lt; 0</strong>：同除负参数 m 后须满足 S_m(x) &lt; 1（不等号反向）；' +
+        (xStar === null ? 'x 较大时 S_m(x) &gt; 1，红色区域为失效区间。' : '当 x &gt; ' + fmt(xStar, 2) + ' 时 S_m(x) &gt; 1，红色区域不满足条件；原点附近仅为局部成立。');
+      fig2Canvas.setAttribute('aria-label', '模式A，m=' + fmt(m, 2) + '，小于0，同除m后不等号反向；x较大时红色区域不满足条件。');
+    }
+  }
+
+  function drawFig2ModeB(ctx, plot, compact) {
+    var xMin = 0, xMax = 4, yMin = -0.35, yMax = 2.2;
+    var k = fig2.k;
+    fillPlot(ctx, plot);
+    var mapX = function (v) { return plot.l + (v - xMin) / (xMax - xMin) * (plot.r - plot.l); };
+    var mapY = function (v) { return plot.b - (v - yMin) / (yMax - yMin) * (plot.b - plot.t); };
+
+    var x0 = null;
+    if (k < -2 - 1e-9) {
+      x0 = bisect(function (x) { return H2(k, x); }, 1e-6, xMax, 90);
+      if (x0 !== null) hatchBand(ctx, mapX(0), mapX(x0), plot.t, plot.b, '161,62,47', compact ? 8 : 9);
+    }
+
+    var xStep = niceStep(xMax - xMin, compact ? 4 : 7);
+    var yStep = niceStep(yMax - yMin, compact ? 5 : 6);
+    var xTicks = makeTicks(xMin, xMax, xStep);
+    var yTicks = makeTicks(yMin, yMax, yStep);
+    drawCartesian(ctx, plot, {
+      xTicks: xTicks, yTicks: yTicks, xMap: mapX, yMap: mapY,
+      xStep: xStep, yStep: yStep, compact: compact, zeroX: true, zeroY: true
+    });
+    drawText(ctx, 'x', plot.r - 3, mapY(0) - 7, { size: 12, font: SERIF, color: COLORS.muted, align: 'right', halo: COLORS.paper });
+    drawRotated(ctx, 'H_k(x)', compact ? 11 : 16, (plot.t + plot.b) / 2, { size: 11, font: SERIF });
+
+    // 零轴加粗
+    strokeLine(ctx, plot.l, mapY(0), plot.r, mapY(0), COLORS.ink, 1.5);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.strokeStyle = COLORS.navy;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    for (var i = 0; i <= 440; i++) {
+      var x = lerp(xMin, xMax, i / 440);
+      var px = mapX(x), py = mapY(H2(k, x));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    if (x0 !== null) {
+      var rx = mapX(x0), ry = mapY(0);
+      strokeLine(ctx, rx, plot.t, rx, plot.b, 'rgba(161,62,47,0.6)', 1.2, [3, 4]);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.brick; ctx.fill();
+      ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+      drawPill(ctx, 'x₀ ≈ ' + fmt(x0, 2), clamp(rx + (rx > plot.r - 95 ? -8 : 8), plot.l + 44, plot.r - 8), clamp(ry - 30, plot.t + 8, plot.b - 28), {
+        align: rx > plot.r - 95 ? 'right' : 'left', bg: '#fbefec', fg: COLORS.brick, border: '#dba99e', size: 9.8, padX: 6, padY: 3.5
+      });
+    }
+    if (H2(k, xMax) > yMax) {
+      drawText(ctx, '↗ 超出视窗', plot.r - 6, plot.t + 16, { size: 9.5, align: 'right', color: COLORS.muted, halo: COLORS.paper });
+    }
+
+    drawPill(ctx, compact ? 'B · 对称差 H_k(x)' : '模式 B · 对称差 H_k(x) 与零轴', plot.l + 8, plot.t + 8, {
+      bg: '#edf2f4', fg: COLORS.navy, border: '#bfd0da', size: compact ? 9.5 : 10.5, padX: compact ? 6 : 8, padY: 4.5
+    });
+    drawPill(ctx, 'H_k(x) = f(k+x) + f(k−x) − 2f(k)', plot.l + 8, plot.t + 34, {
+      bg: 'rgba(255,253,248,0.9)', fg: COLORS.navy, border: '#d8d0c1', size: compact ? 9.2 : 10.2, font: SERIF, padX: 7, padY: 3.5
+    });
+
+    if (k < -2 - 1e-9) {
+      fig2Status.innerHTML = '<strong class="bad">k = ' + fmt(k, 2) + ' &lt; −2</strong>：H_k(x) &lt; 0 在 (0, ' +
+        (x0 === null ? 'x₀' : 'x₀ ≈ ' + fmt(x0, 2)) + ') 上成立，红色区域即局部失效区间；' +
+        (x0 === null ? '' : '其后曲线方回升至零轴上方。') + 'k 越小下穿幅度越大；即便略小于 −2 时幅值极微，符号亦已违背条件。';
+      fig2Canvas.setAttribute('aria-label', '模式B，k=' + fmt(k, 2) + '，小于负2，H_k在0到约' + (x0 === null ? '' : fmt(x0, 2)) + '的区间内为负，红色区域标出局部失效区间。');
+    } else {
+      fig2Status.innerHTML = '<strong>k = ' + fmt(k, 2) + ' ≥ −2</strong>：H_k(x) &gt; 0 对一切 x &gt; 0 成立，<span class="good">无失效区间</span>。' +
+        (Math.abs(k + 2) < 0.005 ? ' 此时 f″(−2)=0，单点二阶导判别失效，须借助 f″(−2+x)+f″(−2−x)&gt;0 补证。' : ' 可由 H_k″ 的对称和或与临界情形 k=−2 的比较完成证明。');
+      fig2Canvas.setAttribute('aria-label', '模式B，k=' + fmt(k, 2) + '，大于等于负2，H_k对所有正x大于0，无失效区间。');
+    }
+  }
+
+  function drawFig2() {
+    var pc = prepCanvas(fig2Canvas);
+    if (!pc) return;
+    var ctx = pc.ctx, W = pc.W, H = pc.H, compact = W < 520;
+    var plot = {
+      l: compact ? 48 : 64, r: W - (compact ? 10 : 22),
+      t: compact ? 42 : 48, b: H - (compact ? 40 : 48)
+    };
+    if (fig2.mode === 'A') drawFig2ModeA(ctx, plot, compact);
+    else drawFig2ModeB(ctx, plot, compact);
+  }
+
+  function onFig2Mode(mode) {
+    fig2.mode = mode;
+    setFig2Controls();
+    drawFig2();
+  }
+  if (fig2ModeA) fig2ModeA.addEventListener('click', function () { onFig2Mode('A'); });
+  if (fig2ModeB) fig2ModeB.addEventListener('click', function () { onFig2Mode('B'); });
+  if (fig2Param) {
+    fig2Param.addEventListener('input', function () {
+      var v = parseFloat(fig2Param.value);
+      if (fig2.mode === 'A') {
+        if (Math.abs(v) < 0.075) { v = 0; fig2Param.value = '0'; }
+        fig2.m = v;
+        fig2Out.textContent = fmt(fig2.m, 2);
+      } else {
+        fig2.k = v;
+        fig2Out.textContent = fmt(fig2.k, 2);
+      }
+      drawFig2();
+    });
+  }
+  setFig2Controls();
+
+  /* ============================================================
+     4. Fig.3 — 2022 北京卷：两个中值区间与重叠危险区
+     ============================================================ */
+  var fig3 = { s: 0.6, t: 1.8 };
+  var fig3Canvas = document.getElementById('fig3Canvas');
+  var fig3S = document.getElementById('fig3S');
+  var fig3T = document.getElementById('fig3T');
+  var fig3SOut = document.getElementById('fig3SOut');
+  var fig3TOut = document.getElementById('fig3TOut');
+  var fig3Status = document.getElementById('fig3Status');
+
+  function drawFig3() {
+    var pc = prepCanvas(fig3Canvas);
+    if (!pc) return;
+    var ctx = pc.ctx, W = pc.W, H = pc.H, compact = W < 520;
+    var s = fig3.s, t = fig3.t;
+    var xMax = Math.min(6.45, Math.max(1.2, s + t + 0.45));
+    var plot = {
+      l: compact ? 45 : 60, r: W - (compact ? 10 : 22),
+      t: compact ? 108 : 112, b: H - (compact ? 40 : 46)
+    };
+    ctx.save();
+    ctx.fillStyle = COLORS.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    fillPlot(ctx, plot);
+
+    var mapX = function (v) { return plot.l + (v / xMax) * (plot.r - plot.l); };
+    var gTop = fp3(xMax);
+    var yMin = 0;
+    var yMax = Math.max(gTop * 1.14, 3.5);
+    var mapY = function (v) {
+      return plot.b - (v - yMin) / (yMax - yMin) * (plot.b - plot.t);
+    };
+
+    var overlap = s < t - 1e-9;
+    var touch = Math.abs(s - t) <= 1e-9;
+
+    // 图中两个区间的底色
+    ctx.save();
+    ctx.fillStyle = 'rgba(23,59,94,0.055)';
+    ctx.fillRect(mapX(0), plot.t, mapX(t) - mapX(0), plot.b - plot.t);
+    ctx.fillStyle = 'rgba(155,116,47,0.07)';
+    ctx.fillRect(mapX(s), plot.t, mapX(s + t) - mapX(s), plot.b - plot.t);
+    ctx.restore();
+    if (overlap) hatchBand(ctx, mapX(s), mapX(t), plot.t, plot.b, '161,62,47', compact ? 8 : 9);
+
+    // 网格（x、y 均采用线性刻度）
+    var xStep = niceStep(xMax, compact ? 4 : 7);
+    var yStep = niceStep(yMax - yMin, compact ? 4 : 6);
+    var xTicks = makeTicks(0, xMax, xStep);
+    var yTicks = makeTicks(yMin, yMax, yStep);
+    var i, px, py, v;
+    for (i = 0; i < xTicks.length; i++) {
+      px = mapX(xTicks[i]);
+      strokeLine(ctx, px, plot.t, px, plot.b, COLORS.grid, 1);
+    }
+    for (i = 0; i < yTicks.length; i++) {
+      py = mapY(yTicks[i]);
+      strokeLine(ctx, plot.l, py, plot.r, py, COLORS.grid, 1);
+    }
+    ctx.save();
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plot.l + 0.5, plot.t + 0.5, plot.r - plot.l - 1, plot.b - plot.t - 1);
+    ctx.restore();
+
+    // 刻度文字
+    var fs = compact ? 9.5 : 10.5;
+    for (i = 0; i < xTicks.length; i++) {
+      v = xTicks[i]; px = mapX(v);
+      drawText(ctx, fmtTick(v, xStep), clamp(px, plot.l + 7, plot.r - 7), plot.b + (compact ? 15 : 17), {
+        size: fs, align: 'center', color: COLORS.muted
+      });
+    }
+    for (i = 0; i < yTicks.length; i++) {
+      v = yTicks[i]; py = mapY(v);
+      if (py < plot.t - 1 || py > plot.b + 1) continue;
+      drawText(ctx, fmtTick(v, yStep), plot.l - (compact ? 6 : 8), py, {
+        size: fs, align: 'right', baseline: 'middle', color: COLORS.muted
+      });
+    }
+    drawText(ctx, 'x', plot.r - 3, plot.b - 7, { size: 12, font: SERIF, color: COLORS.muted, align: 'right', halo: COLORS.paper });
+    drawRotated(ctx, 'g(x) = f′(x)', compact ? 11 : 16, (plot.t + plot.b) / 2, { size: 10.5, font: SERIF });
+
+    // g(x) 曲线
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.strokeStyle = COLORS.navy;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    for (i = 0; i <= 460; i++) {
+      v = lerp(0, xMax, i / 460);
+      px = mapX(v); py = mapY(fp3(v));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+    // g(0)=1 的小点
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mapX(0), mapY(1), 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.navy; ctx.fill();
+    ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    // 图内状态徽标与函数表达式
+    var badgeText, badgeBg, badgeFg, badgeBorder;
+    if (overlap) {
+      badgeText = compact ? '区间重叠 (' + fmt(s, 2) + ', ' + fmt(t, 2) + ')' : '区间重叠区：(' + fmt(s, 2) + ', ' + fmt(t, 2) + ') = (s, t)';
+      badgeBg = '#fbefec'; badgeFg = COLORS.brick; badgeBorder = '#d8a79e';
+    } else if (touch) {
+      badgeText = 's = t：两区间仅在端点相接';
+      badgeBg = '#eaf2ee'; badgeFg = COLORS.green; badgeBorder = '#b8d0c5';
+    } else {
+      badgeText = 's > t：两区间分离，可直接排序';
+      badgeBg = '#eaf2ee'; badgeFg = COLORS.green; badgeBorder = '#b8d0c5';
+    }
+    drawPill(ctx, badgeText, plot.l + 8, plot.t + 8, {
+      bg: badgeBg, fg: badgeFg, border: badgeBorder, size: compact ? 9.3 : 10.3, padX: compact ? 6 : 8, padY: 4.5
+    });
+    drawPill(ctx, compact ? 'g(x) = eˣ[ln(1+x)+1/(1+x)]' : 'g(x) = f′(x) = eˣ[ln(1+x) + 1/(1+x)]', plot.l + 8, plot.t + 34, {
+      bg: 'rgba(255,253,248,0.9)', fg: COLORS.navy, border: '#d8d0c1', size: compact ? 9.2 : 10.2, font: SERIF, padX: 7, padY: 3.5
+    });
+
+    // 上方数轴
+    var numY = compact ? 57 : 61;
+    var bracketY2 = numY - 18;
+    var bracketY1 = numY - 36;
+
+    // 重叠带（数轴）
+    if (overlap) hatchBand(ctx, mapX(s), mapX(t), numY - 8, numY + 8, '161,62,47', compact ? 6 : 7);
+
+    // 数轴主线与 0 端点
+    strokeLine(ctx, plot.l, numY, plot.r, numY, COLORS.ink, 1.5);
+    // I2 = (0,t)
+    strokeLine(ctx, mapX(0), bracketY2, mapX(t), bracketY2, COLORS.navy, 1.5);
+    strokeLine(ctx, mapX(0), bracketY2 - 4, mapX(0), bracketY2 + 4, COLORS.navy, 1.5);
+    strokeLine(ctx, mapX(t), bracketY2 - 4, mapX(t), bracketY2 + 4, COLORS.navy, 1.5);
+    drawText(ctx, 'I₂ = (0, t)', clamp((mapX(0) + mapX(t)) / 2, plot.l + 30, plot.r - 30), bracketY2 - 7, {
+      size: 9.6, weight: 700, align: 'center', color: COLORS.navy, halo: COLORS.paper
+    });
+    // I1 = (s,s+t)
+    strokeLine(ctx, mapX(s), bracketY1, mapX(s + t), bracketY1, COLORS.gold, 1.5);
+    strokeLine(ctx, mapX(s), bracketY1 - 4, mapX(s), bracketY1 + 4, COLORS.gold, 1.5);
+    strokeLine(ctx, mapX(s + t), bracketY1 - 4, mapX(s + t), bracketY1 + 4, COLORS.gold, 1.5);
+    drawText(ctx, 'I₁ = (s, s+t)', clamp((mapX(s) + mapX(s + t)) / 2, plot.l + 34, plot.r - 34), bracketY1 - 7, {
+      size: 9.6, weight: 700, align: 'center', color: '#76551e', halo: COLORS.paper
+    });
+
+    // 数轴上的刻度：0, s, t, s+t（防重叠、同值合并）
+    var ticks = [{ v: 0, label: '0', color: COLORS.ink }];
+    if (touch) {
+      ticks.push({ v: s, label: 's=t=' + fmt(s, 2), color: COLORS.brick });
+    } else {
+      ticks.push({ v: s, label: 's=' + fmt(s, 2), color: '#76551e' });
+      ticks.push({ v: t, label: 't=' + fmt(t, 2), color: COLORS.navy });
+    }
+    ticks.push({ v: s + t, label: 's+t=' + fmt(s + t, 2), color: COLORS.brick });
+    ticks.sort(function (a, b) { return a.v - b.v; });
+    var lastPxLevels = [];
+    for (i = 0; i < ticks.length; i++) {
+      px = clamp(mapX(ticks[i].v), plot.l + 20, plot.r - 20);
+      var level = 0;
+      while (level < 3 && lastPxLevels[level] !== undefined && px - lastPxLevels[level] < (compact ? 54 : 66)) level++;
+      lastPxLevels[level] = px;
+      // 数轴小刻度
+      strokeLine(ctx, px, numY - 4, px, numY + 4, ticks[i].color, 1.6);
+      drawText(ctx, ticks[i].label, px, numY + 18 + level * 13, {
+        size: compact ? 9.3 : 10.2, weight: 600, align: 'center', color: ticks[i].color, halo: COLORS.paper
+      });
+    }
+
+    // 状态栏
+    if (overlap) {
+      fig3Status.innerHTML = '<strong>s = ' + fmt(s, 2) + ' &lt; t = ' + fmt(t, 2) + '</strong>：两区间存在重叠 <span class="bad">(' + fmt(s, 2) + ', ' + fmt(t, 2) + ')</span>。' +
+        'ξ₁∈(s, s+t)、ξ₂∈(0, t) 均可能落入重叠区，仅凭存在性无法界定其大小次序；应改用固定 t 的辅助函数 h(s) 或积分平移证明。';
+      fig3Canvas.setAttribute('aria-label', 's=' + fmt(s, 2) + '，t=' + fmt(t, 2) + '，s小于t，两个中值区间重叠，红色斜线区为(' + fmt(s, 2) + ',' + fmt(t, 2) + ')，无法仅由区间界定两个中值点的大小。');
+    } else if (touch) {
+      fig3Status.innerHTML = '<strong>s = t = ' + fmt(s, 2) + '</strong>：两区间仅于端点 t 相接，开区间 (0,t) 与 (t,2t) 互不相交；故 ξ₂ &lt; t &lt; ξ₁，可由两次拉格朗日中值定理直接排序。';
+      fig3Canvas.setAttribute('aria-label', 's=t=' + fmt(s, 2) + '，两个中值区间仅于端点相接，互不相交，中值点大小可直接判定。');
+    } else {
+      fig3Status.innerHTML = '<strong>s = ' + fmt(s, 2) + ' &gt; t = ' + fmt(t, 2) + '</strong>：两区间严格分离，ξ₂ &lt; t &lt; s &lt; ξ₁，故 ξ₁ &gt; ξ₂；此时两次拉格朗日中值定理可直接比较。';
+      fig3Canvas.setAttribute('aria-label', 's=' + fmt(s, 2) + '，t=' + fmt(t, 2) + '，s大于t，两个中值区间分离，中值点大小可直接判定。');
+    }
+  }
+
+  if (fig3S) {
+    fig3S.addEventListener('input', function () {
+      fig3.s = parseFloat(fig3S.value);
+      fig3SOut.textContent = fmt(fig3.s, 2);
+      drawFig3();
+    });
+  }
+  if (fig3T) {
+    fig3T.addEventListener('input', function () {
+      fig3.t = parseFloat(fig3T.value);
+      fig3TOut.textContent = fmt(fig3.t, 2);
+      drawFig3();
+    });
+  }
+
+  /* ============================================================
+     5. Fig.4 — 2024 新课标Ⅰ卷：三阶主项、局部放大与全局
+     ============================================================ */
+  var fig4 = { b: -1.2, zoom: false };
+  var fig4Canvas = document.getElementById('fig4Canvas');
+  var fig4B = document.getElementById('fig4B');
+  var fig4BOut = document.getElementById('fig4BOut');
+  var fig4Zoom = document.getElementById('fig4Zoom');
+  var fig4Status = document.getElementById('fig4Status');
+
+  function fig4Root(b) {
+    if (b >= -TWO_THIRDS - 1e-12) return null;
+    var lo = 1e-8, hi = 0.95;
+    if (F4(lo, b) >= 0 || F4(hi, b) <= 0) return null;
+    return bisect(function (t) { return F4(t, b); }, lo, hi, 90);
+  }
+
+  function drawFig4() {
+    var pc = prepCanvas(fig4Canvas);
+    if (!pc) return;
+    var ctx = pc.ctx, W = pc.W, H = pc.H, compact = W < 520;
+    var b = fig4.b, zoom = fig4.zoom;
+    var tMax = zoom ? 0.22 : 0.95;
+    var xMin = 1, xMax = 1 + tMax;
+    var plot = {
+      l: compact ? 56 : 68, r: W - (compact ? 10 : 22),
+      t: compact ? 42 : 48, b: H - (compact ? 40 : 48)
+    };
+    fillPlot(ctx, plot);
+
+    var t0 = fig4Root(b);
+    var mapX = function (x) { return plot.l + (x - xMin) / (xMax - xMin) * (plot.r - plot.l); };
+
+    // 先根据当前视野采样，确定纵轴
+    var N = 280, valsF = [], valsT = [], i, t, fv, tv, px, py;
+    var minVal = 0, maxVal = 0;
+    for (i = 0; i <= N; i++) {
+      t = lerp(0, tMax, i / N);
+      fv = F4(t, b); tv = T4(t, b);
+      valsF.push(fv); valsT.push(tv);
+      if (fv < minVal) minVal = fv;
+      if (fv > maxVal) maxVal = fv;
+      if (tv < minVal) minVal = tv;
+      if (tv > maxVal) maxVal = tv;
+    }
+    var yMin, yMax;
+    if (zoom) {
+      var maxAbs = Math.max(Math.abs(minVal), Math.abs(maxVal), 1e-9);
+      var yLim = Math.max(0.003, maxAbs * 1.32);
+      yMin = -yLim; yMax = yLim;
+    } else {
+      var span = Math.max(maxVal - minVal, 0.25);
+      yMin = Math.min(minVal - 0.10 * span - 0.02, -0.06);
+      yMax = Math.max(maxVal + 0.12 * span + 0.05, 0.14);
+    }
+    var mapY = function (v) { return plot.b - (v - yMin) / (yMax - yMin) * (plot.b - plot.t); };
+
+    // 失败区间：f(x)+2 < 0 的部分
+    if (t0 !== null) {
+      var failRightX = Math.min(1 + t0, xMax);
+      if (failRightX > xMin + 1e-9) {
+        hatchBand(ctx, mapX(xMin), mapX(failRightX), plot.t, plot.b, '161,62,47', compact ? 8 : 9);
+      }
+    }
+
+    var xStep = zoom ? 0.05 : 0.2;
+    var yStep = niceStep(yMax - yMin, compact ? 5 : 6);
+    var xTicks = makeTicks(xMin, xMax, xStep);
+    var yTicks = makeTicks(yMin, yMax, yStep);
+    drawCartesian(ctx, plot, {
+      xTicks: xTicks, yTicks: yTicks, xMap: mapX, yMap: mapY,
+      xStep: xStep, yStep: yStep, compact: compact, zeroX: false, zeroY: true
+    });
+    // 零轴加粗
+    strokeLine(ctx, plot.l, mapY(0), plot.r, mapY(0), COLORS.ink, 1.5);
+    drawText(ctx, 'x', plot.r - 3, mapY(0) - 7, { size: 12, font: SERIF, color: COLORS.muted, align: 'right', halo: COLORS.paper });
+    drawRotated(ctx, 'f(x)+2', compact ? 11 : 16, (plot.t + plot.b) / 2, { size: 11, font: SERIF });
+
+    // 曲线：先主项（虚线），再全局函数（实线）
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plot.l, plot.t, plot.r - plot.l, plot.b - plot.t);
+    ctx.clip();
+
+    ctx.beginPath();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = COLORS.brick;
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = 'round';
+    for (i = 0; i <= N; i++) {
+      t = lerp(0, tMax, i / N);
+      px = mapX(1 + t); py = mapY(valsT[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.strokeStyle = COLORS.navy;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    for (i = 0; i <= N; i++) {
+      t = lerp(0, tMax, i / N);
+      px = mapX(1 + t); py = mapY(valsF[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 零点 1+t0 的标记
+    if (t0 !== null && 1 + t0 <= xMax + 1e-9) {
+      var rx = mapX(1 + t0), ry = mapY(0);
+      strokeLine(ctx, rx, plot.t, rx, plot.b, 'rgba(161,62,47,0.58)', 1.15, [3, 4]);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.brick; ctx.fill();
+      ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+      drawPill(ctx, 't₀ ≈ ' + fmt(t0, 3), clamp(rx + (rx > plot.r - 80 ? -8 : 8), plot.l + 40, plot.r - 8), clamp(ry - 29, plot.t + 8, plot.b - 28), {
+        align: rx > plot.r - 80 ? 'right' : 'left', bg: '#fbefec', fg: COLORS.brick, border: '#dba99e', size: 9.6, padX: 6, padY: 3.5
+      });
+    }
+
+    // 左上图例与函数表达式
+    var f4Label = compact ? 'f(x)+2' : 'f(x)+2 = ln[x/(2−x)] − 2x + b(x−1)³ + 2';
+    var t4Label = compact ? 'T_b(x) = (b+⅔)(x−1)³' : 'T_b(x) = (b + ⅔)(x − 1)³';
+    var lx = plot.l + 12, ly = plot.t + 17;
+    ctx.save();
+    ctx.font = '600 ' + (compact ? 9.5 : 10.5) + 'px ' + SERIF;
+    var leg4W = Math.max(ctx.measureText(f4Label).width, ctx.measureText(t4Label).width) + 38;
+    ctx.fillStyle = 'rgba(255,253,248,0.88)';
+    roundRectPath(ctx, plot.l + 6, plot.t + 6, leg4W, 40, 4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(216,208,193,0.9)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    strokeLine(ctx, lx, ly - 1.5, lx + 20, ly - 1.5, COLORS.navy, 2.5);
+    drawText(ctx, f4Label, lx + 26, ly + 2, { size: compact ? 9.5 : 10.5, weight: 600, font: SERIF, color: COLORS.navy });
+    ly += 17;
+    strokeLine(ctx, lx, ly - 1.5, lx + 20, ly - 1.5, COLORS.brick, 1.9, [5, 4]);
+    drawText(ctx, t4Label, lx + 26, ly + 2, { size: compact ? 9.5 : 10.5, weight: 600, font: SERIF, color: COLORS.brick });
+
+    // 右上视野徽标
+    drawPill(ctx, zoom ? '局部：x ∈ [1, 1.22]' : '全局：x ∈ [1, 1.95]', plot.r - 8, plot.t + 8, {
+      align: 'right', bg: '#edf2f4', fg: COLORS.navy, border: '#bfd0da', size: compact ? 9.3 : 10.2, padX: compact ? 6 : 8, padY: 4.5
+    });
+
+    // 状态栏
+    var c = b + TWO_THIRDS;
+    if (c < -1e-12) {
+      var where = t0 === null ? 't→0⁺ 附近' : 't ∈ (0, ' + fmt(t0, 3) + ') 即 x ∈ (1, ' + fmt(1 + t0, 3) + ')';
+      fig4Status.innerHTML = '<strong class="bad">b = ' + fmt(b, 2) + ' &lt; −2/3</strong>：b + 2/3 = ' + fmt(c, 3) + ' &lt; 0；' +
+        '在 ' + where + ' 上 f(x)+2 &lt; 0，红色区域为局部失效区间，其后曲线方回升并穿过零轴。' +
+        (zoom ? ' 当前为局部放大视野。' : ' 可点击“局部放大”观察 x→1⁺ 邻域。');
+      fig4Canvas.setAttribute('aria-label', 'b=' + fmt(b, 2) + '，小于负三分之二，局部区间内 f(x)+2 小于0，红色区域标出局部失效区间' + (t0 === null ? '' : '，至 x 约 ' + fmt(1 + t0, 3) + ' 结束') + '。');
+    } else {
+      fig4Status.innerHTML = '<strong>b = ' + fmt(b, 2) + ' ≥ −2/3</strong>：b + 2/3 = ' + fmt(c, 3) + ' ≥ 0；f(x)+2 &gt; 0 对一切 1 &lt; x &lt; 2 成立，<span class="good">无失效区间</span>。' +
+        (Math.abs(c) < 0.005 ? ' b=−2/3 时主项消失，须由 F_{−2/3}′(t)&gt;0 补足全局证明。' : ' 三阶主项非负，但充分性仍须借助全局单调性补证。');
+      fig4Canvas.setAttribute('aria-label', 'b=' + fmt(b, 2) + '，大于等于负三分之二，f(x)+2 在整个区间(1,2)大于0，无失效区间。');
+    }
+  }
+
+  if (fig4B) {
+    fig4B.addEventListener('input', function () {
+      fig4.b = parseFloat(fig4B.value);
+      fig4BOut.textContent = fmt(fig4.b, 2);
+      drawFig4();
+    });
+  }
+  if (fig4Zoom) {
+    fig4Zoom.addEventListener('click', function () {
+      fig4.zoom = !fig4.zoom;
+      fig4Zoom.setAttribute('aria-pressed', fig4.zoom ? 'true' : 'false');
+      fig4Zoom.innerHTML = fig4.zoom
+        ? '恢复全局视图 [1, 1.95]'
+        : '局部放大 <span class="math"><i>x</i>→1<sup>+</sup></span>';
+      drawFig4();
+    });
+  }
+
+  /* ============================================================
+     6. 初始化、响应式重绘、导航、复制与打印
+     ============================================================ */
+  function drawAll() {
+    drawFig1();
+    drawFig2();
+    drawFig3();
+    drawFig4();
+  }
+  drawAll();
+
+  var resizeTimer = null;
+  function scheduleRedraw() {
+    if (resizeTimer !== null) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { resizeTimer = null; drawAll(); }, 90);
+  }
+  window.addEventListener('resize', scheduleRedraw);
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(scheduleRedraw);
+    var stages = document.querySelectorAll('.fig-stage');
+    for (var si = 0; si < stages.length; si++) ro.observe(stages[si]);
+  }
+  window.addEventListener('beforeprint', function () { drawAll(); });
+  window.addEventListener('afterprint', function () { setTimeout(drawAll, 80); });
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () { drawAll(); });
+  }
+
+  // 阅读进度、章节高亮、回到顶部
+  var progressBar = document.getElementById('readProgress');
+  var toTop = document.getElementById('toTop');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.topbar nav a'));
+  var navSections = navLinks.map(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    return document.getElementById(id);
+  });
+  var scrollTicking = false;
+  function updateScrollUI() {
+    scrollTicking = false;
+    var doc = document.documentElement;
+    var body = document.body;
+    var scrollTop = window.pageYOffset || doc.scrollTop || body.scrollTop || 0;
+    var scrollHeight = Math.max(doc.scrollHeight, body.scrollHeight);
+    var viewport = window.innerHeight || doc.clientHeight;
+    var maxScroll = Math.max(1, scrollHeight - viewport);
+    var ratio = clamp(scrollTop / maxScroll, 0, 1);
+    if (progressBar) progressBar.style.width = (ratio * 100).toFixed(2) + '%';
+    if (toTop) {
+      if (scrollTop > 650) toTop.classList.add('show');
+      else toTop.classList.remove('show');
+    }
+    var activeIndex = -1;
+    for (var i = 0; i < navSections.length; i++) {
+      if (navSections[i] && navSections[i].getBoundingClientRect().top <= 150) activeIndex = i;
+    }
+    for (var j = 0; j < navLinks.length; j++) {
+      if (j === activeIndex) navLinks[j].classList.add('active');
+      else navLinks[j].classList.remove('active');
+    }
+  }
+  function onScroll() {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateScrollUI);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateScrollUI();
+
+  if (toTop) {
+    toTop.addEventListener('click', function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+  var printBtn = document.getElementById('printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+  // 复制 System Prompt：优先 Clipboard API，失败时回退到 execCommand
+  var copyPromptBtn = document.getElementById('copyPromptBtn');
+  var copyStatus = document.getElementById('copyStatus');
+  var promptTextEl = document.getElementById('promptText');
+  var copyResetTimer = null;
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyFeedback(ok) {
+    if (!copyPromptBtn || !copyStatus) return;
+    if (ok) {
+      copyPromptBtn.textContent = '已复制 ✓';
+      copyPromptBtn.classList.add('copied');
+      copyStatus.style.color = COLORS.green;
+      copyStatus.textContent = '提示词已复制到剪贴板，可直接粘贴到 DeepSeek 对话框。';
+    } else {
+      copyPromptBtn.textContent = '复制提示词';
+      copyPromptBtn.classList.remove('copied');
+      copyStatus.style.color = COLORS.brick;
+      if (promptTextEl) {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(promptTextEl);
+          var sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+        } catch (e) {}
+      }
+      copyStatus.textContent = '自动复制未成功，已选中提示词，请按 Ctrl+C 复制。';
+    }
+    if (copyResetTimer !== null) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(function () {
+      if (!copyPromptBtn) return;
+      copyPromptBtn.textContent = '复制提示词';
+      copyPromptBtn.classList.remove('copied');
+      copyStatus.textContent = '';
+    }, 3600);
+  }
+  if (copyPromptBtn && promptTextEl) {
+    copyPromptBtn.addEventListener('click', function () {
+      var text = promptTextEl.textContent || '';
+      var done = function (ok) { copyFeedback(ok); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
